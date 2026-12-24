@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Little Qari</title>
+  <title>Little Qari – Grade 2 Quran Practice</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,6 +16,8 @@
     href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap"
     rel="stylesheet"
   />
+  <!-- KFGQPC Uthmanic Script HAFS Font -->
+  <link href="https://fonts.cdnfonts.com/css/kfgqpc-uthmanic-script-hafs" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -22,15 +25,22 @@
         extend: {
           colors: {
             cream: '#FFFDF7',
-            skysoft: '#EBF7FF',
             mintsoft: '#E7F8F0',
             sunsoft: '#FFF6D8',
-            emerald: { deep: '#0F6A4E', light: '#168562', soft: '#E6F5EF' },
-            gold: { warm: '#E59F00', soft: '#FFF5CC' },
+            skysoft: '#EBF7FF',
+            emerald: {
+              deep: '#0F6A4E',
+              light: '#168562',
+              soft: '#E6F5EF',
+            },
+            gold: {
+              warm: '#E59F00',
+              soft: '#FFF5CC',
+            },
           },
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
-            quran: ['Amiri Quran', 'Scheherazade New', 'serif'],
+            quran: ['KFGQPC Uthmanic Script HAFS', 'Amiri Quran', 'Scheherazade New', 'serif'],
           },
         },
       },
@@ -47,256 +57,617 @@
       background-position: 0 0, 14px 14px;
       color: #1E293B;
     }
-    .arabic-big { font-family: 'Amiri Quran', 'Scheherazade New', serif; line-height: 2.35; }
-    .pulse-record { animation: pulseRec 1.4s ease-in-out infinite; }
+
+    .arabic-big {
+      font-family: 'KFGQPC Uthmanic Script HAFS', 'Amiri Quran', 'Scheherazade New', serif;
+      line-height: 2.3;
+    }
+
+    .pulse-record {
+      animation: pulseRec 1.4s ease-in-out infinite;
+    }
     @keyframes pulseRec {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
       50% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+    }
+
+    .word-chip {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .word-chip:hover {
+      transform: translateY(-2px);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-emerald-deep text-white px-4 py-3 shadow-xl border-2 border-gold-warm/60 text-sm font-medium flex items-center gap-2.5">
-    <span>⭐</span>
+  <!-- Toast Banner -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-50 hidden max-w-sm w-[92vw] sm:w-auto rounded-2xl bg-emerald-deep text-white px-4 py-3 shadow-xl border-2 border-gold-warm/60 text-sm font-semibold flex items-center gap-2.5"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="text-lg">⭐</span>
     <span id="toast-msg">Saved!</span>
   </div>
 
-  <!-- Settings Modal (Paste Google Apps Script Web App URL) -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-emerald-deep/15 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-emerald-deep">Connect Google Sheet DB</h3>
-        <button id="close-settings-btn" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+  <!-- =================================================================== -->
+  <!-- LOGIN SCREEN (STUDENT / ADMIN)                                      -->
+  <!-- =================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-xl border-2 border-emerald-deep/15 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-deep text-gold-warm flex items-center justify-center text-4xl shadow-md border-2 border-gold-warm/50">
+          🌙
+        </div>
+        <h1 class="text-2xl font-extrabold text-emerald-deep tracking-tight">Little Qari</h1>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium">Grade 2 Quran Practice • Read, Listen &amp; Earn Stars</p>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Paste your deployed <strong>Google Apps Script Web App URL</strong> (from <code>Code.gs</code>) below. Leave blank to run in <strong>Demo Mode</strong> with local sample data.
-      </p>
-      <div class="space-y-1.5">
-        <label for="api-url-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Web App URL</label>
-        <input
-          id="api-url-input"
-          type="url"
-          placeholder="https://script.google.com/macros/s/AKfycbw_RAbah3GkBs0CEW7FcgsGpiQBO3Vs4Wk1ghxvZifdKru37IRPl3GeyGAKvIv0mwph/exec"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
-        />
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-        <button id="clear-api-btn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold hover:bg-slate-50">
-          Use Demo Mode
+
+      <!-- Role Tabs -->
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-2xl border border-slate-200">
+        <button id="login-tab-student" type="button" class="py-2.5 rounded-xl text-sm font-bold bg-emerald-deep text-white shadow-sm transition">
+          🧒 Student
         </button>
-        <button id="save-api-btn" type="button" class="px-5 py-2 rounded-xl bg-emerald-deep text-white text-xs sm:text-sm font-bold shadow hover:bg-emerald-light">
-          Save &amp; Sync Sheet
+        <button id="login-tab-admin" type="button" class="py-2.5 rounded-xl text-sm font-bold text-slate-600 transition">
+          👨‍🏫 Admin
+        </button>
+      </div>
+
+      <!-- Student Login Form -->
+      <div id="login-student-form" class="space-y-4">
+        <div class="space-y-1.5">
+          <label for="login-student-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            Choose Your Name
+          </label>
+          <select
+            id="login-student-select"
+            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 text-base font-bold text-emerald-deep bg-white focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+          ></select>
+        </div>
+        <button
+          id="login-student-btn"
+          type="button"
+          class="w-full py-3.5 rounded-2xl bg-emerald-deep text-white font-bold text-base shadow-md hover:bg-emerald-light active:scale-[0.98] transition"
+        >
+          Start Reading →
+        </button>
+      </div>
+
+      <!-- Admin Login Form -->
+      <div id="login-admin-form" class="hidden space-y-4">
+        <div class="space-y-1.5">
+          <label for="login-admin-pass" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            Admin Password
+          </label>
+          <input
+            id="login-admin-pass"
+            type="password"
+            placeholder="Enter Ustad password"
+            class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 text-base focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+          />
+        </div>
+        <p id="login-admin-error" class="hidden text-xs font-bold text-red-600 text-center"></p>
+        <button
+          id="login-admin-btn"
+          type="button"
+          class="w-full py-3.5 rounded-2xl bg-gold-warm text-white font-bold text-base shadow-md hover:opacity-95 active:scale-[0.98] transition"
+        >
+          Sign in as Admin →
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-emerald-deep/10 shadow-sm">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-emerald-deep text-gold-warm flex items-center justify-center text-xl shadow border border-gold-warm/50">🌙</div>
-        <div>
-          <h1 class="text-lg font-extrabold text-emerald-deep leading-tight flex items-center gap-2">
-            Little Qari
-            <span id="db-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Demo Mode</span>
-          </h1>
-          <p class="text-[11px] text-slate-500 font-medium">Grade 2 Quran • GitHub + Google Sheet DB</p>
+  <!-- =================================================================== -->
+  <!-- MAIN APP SHELL (HIDDEN UNTIL LOGIN)                                 -->
+  <!-- =================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-emerald-deep/10 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-deep text-gold-warm flex items-center justify-center text-xl shadow border border-gold-warm/50">
+            🌙
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-emerald-deep leading-tight flex items-center gap-2">
+              Little Qari
+              <span id="db-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                Connecting...
+              </span>
+            </h1>
+            <p id="active-user-label" class="text-[11px] text-slate-500 font-semibold"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="sync-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-emerald-soft hover:bg-emerald-deep/15 text-emerald-deep text-xs font-bold transition"
+          >
+            ↻ Sync
+          </button>
+          <button
+            id="logout-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+          >
+            Logout
+          </button>
         </div>
       </div>
+    </header>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="open-settings-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-          ⚙️ DB URL
-        </button>
-        <button id="sync-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-soft hover:bg-emerald-deep/15 text-emerald-deep text-xs font-bold transition">
-          ↻ Sync
-        </button>
-        <div class="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
-          <button id="mode-student-btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-deep text-white shadow-sm">
-            🧒 Student
-          </button>
-          <button id="mode-ustad-btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-emerald-deep">
-            👨‍🏫 Ustad <span id="pending-pill" class="ml-1 px-1.5 rounded-full text-[10px] bg-amber-100 text-amber-800 hidden">0</span>
-          </button>
-        </div>
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+      <!-- =============================================================== -->
+      <!-- STUDENT VIEW                                                    -->
+      <!-- =============================================================== -->
+      <div id="student-view" class="space-y-5">
+
+        <!-- Friendly Student Welcome & Stars -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-emerald-deep/10 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-sunsoft border border-gold-warm/40 flex items-center justify-center text-2xl">
+              🎒
+            </div>
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Assalamu Alaikum!</span>
+              <span id="student-name-display" class="text-base sm:text-lg font-extrabold text-emerald-deep">Student</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 bg-sunsoft/90 px-4 py-2 rounded-2xl border border-gold-warm/40">
+            <span class="text-2xl">⭐</span>
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-amber-800">My Stars</span>
+              <span id="student-stars-total" class="text-lg font-extrabold text-amber-900">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Verse Picker -->
+        <section class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Your Class Assignments (Pending First)</p>
+              <p id="student-class-hint" class="text-[11px] text-emerald-deep font-semibold"></p>
+            </div>
+            <button
+              id="toggle-all-ayats-btn"
+              type="button"
+              class="px-3 py-1 rounded-full text-xs font-bold border-2 border-emerald-deep/25 bg-white text-emerald-deep hover:bg-emerald-soft transition"
+            >
+              📖 Read Full Batch
+            </button>
+          </div>
+          <div id="student-ayat-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Main Big Verse Card -->
+        <section class="bg-white rounded-3xl shadow-md border-2 border-emerald-deep/15 overflow-hidden">
+          <div class="bg-emerald-deep text-white px-5 py-3.5 flex items-center justify-between gap-2 border-b-4 border-gold-warm/70">
+            <div>
+              <span id="verse-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-gold-soft text-xs font-bold">
+                Surah 1:1
+              </span>
+              <span id="verse-surah-name" class="ml-2 text-sm sm:text-base font-bold">Al-Fatihah</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                id="prev-verse-btn"
+                type="button"
+                class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold disabled:opacity-40"
+              >
+                ← Back
+              </button>
+              <button
+                id="next-verse-btn"
+                type="button"
+                class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold disabled:opacity-40"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+
+          <div class="px-5 sm:px-8 py-8 text-center space-y-4 bg-gradient-to-b from-white to-cream">
+            <div
+              id="arabic-display"
+              dir="rtl"
+              class="arabic-big text-3xl sm:text-5xl text-slate-900 px-2"
+            ></div>
+            <p id="translit-display" class="text-base sm:text-lg font-semibold text-emerald-deep/85 italic"></p>
+            <p id="meaning-display" class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto"></p>
+          </div>
+
+          <!-- Recording Indicator -->
+          <div id="recording-panel" class="hidden px-5 pb-5">
+            <div class="bg-slate-900 rounded-2xl p-4 flex items-center justify-between text-white border-2 border-red-400/50">
+              <span class="flex items-center gap-2.5 text-xs sm:text-sm font-bold">
+                <span class="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+                Recording your voice... read loudly &amp; clearly!
+              </span>
+              <span id="rec-timer" class="font-mono text-gold-warm font-bold text-base">00:00</span>
+            </div>
+          </div>
+
+          <!-- Main Kid Buttons -->
+          <div class="bg-mintsoft/60 border-t-2 border-emerald-deep/10 px-4 py-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
+            <button
+              id="listen-qari-btn"
+              type="button"
+              class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-white border-2 border-emerald-deep/25 text-emerald-deep font-bold text-sm sm:text-base shadow-sm hover:bg-emerald-soft active:scale-95 transition"
+            >
+              🔊 Listen to Qari
+            </button>
+            <button
+              id="record-btn"
+              type="button"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-deep text-white font-bold text-sm sm:text-base shadow-md hover:bg-emerald-light active:scale-95 transition"
+            >
+              🎙 Record My Voice
+            </button>
+          </div>
+
+          <!-- Listen & Confirm Before Upload -->
+          <div id="confirm-upload-bar" class="hidden bg-skysoft/90 border-t-2 border-sky-200 px-4 py-4 space-y-3">
+            <div class="text-center">
+              <p class="text-sm font-extrabold text-sky-900">🎧 Listen &amp; Confirm Your Recording</p>
+              <p class="text-xs text-sky-700">Play your voice first. Upload to your Ustad only when you are happy!</p>
+            </div>
+            <audio id="student-preview-audio" controls class="w-full h-11 rounded-xl"></audio>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                id="rerecord-btn"
+                type="button"
+                class="w-full py-3 rounded-2xl bg-white border-2 border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition"
+              >
+                ↻ Re-record
+              </button>
+              <button
+                id="submit-btn"
+                type="button"
+                class="w-full py-3 rounded-2xl bg-gold-warm text-white font-bold text-sm shadow-md hover:opacity-95 disabled:opacity-50 transition"
+              >
+                ✅ Confirm &amp; Upload to Drive
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Student History / Feedback -->
+        <section class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-deep/10 space-y-3">
+          <h2 class="text-base font-extrabold text-emerald-deep">My Submitted Recordings &amp; Stars</h2>
+          <div id="student-responses-list" class="space-y-2.5"></div>
+        </section>
       </div>
-    </div>
-  </header>
 
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- =============================================================== -->
+      <!-- ADMIN / USTAD VIEW                                              -->
+      <!-- =============================================================== -->
+      <div id="ustad-view" class="hidden space-y-5">
 
-    <!-- STUDENT VIEW -->
-    <div id="student-view" class="space-y-6">
-      <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-emerald-deep/10 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <span class="text-2xl">🎒</span>
-          <div>
-            <label for="student-select" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Select Student (from Students Sheet)</label>
-            <select id="student-select" class="mt-0.5 px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-bold text-emerald-deep bg-white focus:outline-none focus:ring-2 focus:ring-emerald-deep/30">
-              <!-- Populated by JS -->
-            </select>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 bg-sunsoft/80 px-4 py-2 rounded-2xl border border-gold-warm/35">
-          <span class="text-xl">⭐</span>
-          <div>
-            <span class="block text-[10px] font-bold uppercase text-amber-800">Stars</span>
-            <span id="student-stars-total" class="text-base font-extrabold text-amber-900">0</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Verse Picker -->
-      <div class="flex flex-wrap items-center gap-2" id="ayat-chips"></div>
-
-      <!-- Verse Card -->
-      <section class="bg-white rounded-3xl shadow-md border-2 border-emerald-deep/15 overflow-hidden">
-        <div class="bg-emerald-deep text-white px-5 sm:px-7 py-3 flex items-center justify-between border-b-4 border-gold-warm/70">
-          <span id="verse-badge" class="px-3 py-0.5 rounded-full bg-white/20 text-gold-soft text-xs font-bold">Surah 1:1</span>
-          <span id="verse-meta" class="text-xs font-semibold text-white/90">Easy</span>
-        </div>
-
-        <div class="px-5 sm:px-10 py-8 text-center space-y-4 bg-gradient-to-b from-white to-cream">
-          <div id="arabic-display" dir="rtl" class="arabic-big text-3xl sm:text-5xl text-slate-900"></div>
-          <p id="translit-display" class="text-sm sm:text-base font-semibold text-emerald-deep/85 italic"></p>
-          <p id="meaning-display" class="text-sm text-slate-600 max-w-xl mx-auto"></p>
-        </div>
-
-        <div id="recording-panel" class="hidden px-5 sm:px-10 pb-4">
-          <div class="bg-slate-900 rounded-2xl p-3 border-2 border-red-400/50 text-white text-xs flex items-center justify-between">
-            <span class="flex items-center gap-2 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span> Recording voice...</span>
-            <span id="rec-timer" class="font-mono text-gold-warm font-bold">00:00</span>
-          </div>
-        </div>
-
-        <div class="bg-mintsoft/60 border-t-2 border-emerald-deep/10 px-5 py-4 flex flex-wrap items-center justify-center gap-3">
-          <button id="listen-qari-btn" type="button" class="px-5 py-2.5 rounded-2xl bg-white border-2 border-emerald-deep/25 text-emerald-deep font-bold text-sm hover:bg-emerald-soft">
-            🔊 Listen to Qari
+        <!-- Admin Tabs -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="admin-tab-review" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm">
+            📋 Review Responses
           </button>
-          <button id="record-btn" type="button" class="px-6 py-2.5 rounded-2xl bg-emerald-deep text-white font-bold text-sm shadow-md hover:bg-emerald-light">
-            🎙 Record Voice
+          <button id="admin-tab-reports" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40">
+            📊 Student Reports
           </button>
-          <button id="submit-btn" type="button" disabled class="px-5 py-2.5 rounded-2xl bg-gold-warm text-white font-bold text-sm shadow hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed">
-            ☁️ Upload to Drive &amp; Submit
+          <button id="admin-tab-manage" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40">
+            ➕ Add Ayats / Student
           </button>
         </div>
-      </section>
 
-      <!-- Student Responses -->
-      <section class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-deep/10 space-y-3">
-        <h2 class="text-base font-extrabold text-emerald-deep">My Submitted Responses</h2>
-        <div id="student-responses-list" class="space-y-2.5"></div>
-      </section>
-    </div>
-
-    <!-- USTAD VIEW -->
-    <div id="ustad-view" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Responses Queue -->
-        <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-deep/10 space-y-3">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Responses Sheet Queue</h3>
-          <div id="ustad-queue" class="space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- Review Desk -->
-        <div class="lg:col-span-2 bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-deep/15 space-y-4">
-          <div id="desk-empty" class="text-center py-12 text-slate-400 text-sm">Select a response on the left to review.</div>
-          <div id="desk-body" class="hidden space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <!-- Student Reports & Valuation Section -->
+        <div id="admin-reports-section" class="hidden space-y-5">
+          <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-deep/10 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 id="desk-student" class="text-lg font-extrabold text-emerald-deep"></h3>
-                <p id="desk-ref" class="text-xs text-slate-500"></p>
+                <h3 class="text-base sm:text-lg font-extrabold text-emerald-deep">📊 Student-Based Report &amp; Valuation</h3>
+                <p class="text-xs text-slate-500">Overall accuracy, star rating valuation, and reviewed progress per student</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <a id="desk-audio-link" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-xl bg-skysoft border border-sky-300 text-sky-800 text-xs font-bold">
-                  🔗 Open Drive Audio
-                </a>
-                <button id="desk-play-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-sunsoft border border-gold-warm/50 text-amber-900 text-xs font-bold">
-                  ▶ Play Voice
+              <button
+                id="copy-all-reports-btn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-emerald-soft border border-emerald-deep/20 text-emerald-deep text-xs font-bold hover:bg-emerald-deep/10 transition"
+              >
+                📋 Copy Summary
+              </button>
+            </div>
+            <div id="admin-reports-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Review Section -->
+        <div id="admin-review-section" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Queue -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-deep/10 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">Student Submissions</h3>
+            <div class="space-y-2">
+              <input
+                id="ustad-search-input"
+                type="text"
+                placeholder="🔍 Search student, surah, or batch..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-cream/60 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+              />
+              <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+                <button id="ustad-filter-all" type="button" class="py-1 rounded-lg text-[11px] font-bold bg-emerald-deep text-white transition">All</button>
+                <button id="ustad-filter-pending" type="button" class="py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-emerald-deep transition">Pending</button>
+                <button id="ustad-filter-reviewed" type="button" class="py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-emerald-deep transition">Reviewed</button>
+              </div>
+            </div>
+            <div id="ustad-queue-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Marking Desk -->
+          <div class="lg:col-span-2 bg-white rounded-3xl p-5 shadow-md border-2 border-emerald-deep/15 space-y-4">
+            <div id="ustad-empty-desk" class="text-center py-12 text-slate-400">
+              <span class="text-4xl block mb-2">🎧</span>
+              <p class="font-bold text-emerald-deep">Select a submission to review</p>
+            </div>
+
+            <div id="ustad-marking-desk" class="hidden space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 id="desk-student-name" class="text-lg font-extrabold text-emerald-deep"></h3>
+                  <p id="desk-verse-ref" class="text-xs text-slate-500 font-semibold"></p>
+                </div>
+                <button
+                  id="desk-play-qari-btn"
+                  type="button"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-soft border border-emerald-deep/20 text-emerald-deep text-xs font-bold hover:bg-emerald-deep/10"
+                >
+                  🔊 Play Qari Reference
+                </button>
+              </div>
+
+              <!-- Embedded Google Drive Player (full height so controls never clip) -->
+              <div id="desk-drive-player-wrap" class="hidden rounded-2xl bg-skysoft/70 border border-sky-200 p-3 space-y-1.5">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-sky-900">Student Recording (Google Drive)</p>
+                <iframe
+                  id="desk-drive-iframe"
+                  class="w-full h-24 sm:h-20 rounded-xl bg-white border border-sky-200"
+                  allow="autoplay"
+                  title="Student audio recording"
+                ></iframe>
+              </div>
+              <p id="desk-no-audio-note" class="hidden text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                No audio file attached to this demo submission.
+              </p>
+
+              <!-- Interactive Word Marking -->
+              <div class="space-y-2">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Tap words to mark: <span class="text-green-700">✓ Good</span> • <span class="text-amber-700">~ Practice</span> • <span class="text-red-700">✕ Missed</span>
+                </p>
+                <div
+                  id="desk-words-container"
+                  dir="rtl"
+                  class="arabic-big text-2xl sm:text-4xl flex flex-wrap items-center justify-center gap-3 p-4 rounded-2xl bg-cream border border-emerald-deep/10"
+                ></div>
+              </div>
+
+              <!-- Stars & Note -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="rounded-2xl bg-sunsoft/60 border border-gold-warm/30 p-4 space-y-2">
+                  <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-900">Award Stars</span>
+                  <div id="desk-stars-picker" class="flex items-center gap-1.5"></div>
+                </div>
+                <div class="rounded-2xl bg-cream border border-slate-200 p-4 space-y-1.5">
+                  <label for="desk-note-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                    Ustad Note
+                  </label>
+                  <textarea
+                    id="desk-note-input"
+                    rows="2"
+                    placeholder="Write encouraging feedback..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-2 border-t border-slate-100">
+                <button
+                  id="desk-save-review-btn"
+                  type="button"
+                  class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-deep text-white font-bold text-sm shadow-md hover:bg-emerald-light transition"
+                >
+                  ✅ Save Ustad Review
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manage Ayats & Students Section -->
+        <div id="admin-manage-section" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Left Column: Gemini AI Generator + Bulk Add -->
+          <div class="lg:col-span-2 space-y-5">
+            <!-- Gemini AI Ayat / Surah Generator -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-gold-warm/40 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-emerald-deep">✨ Gemini AI Ayat / Surah Generator</h3>
+                  <p class="text-xs text-slate-500">Generate exact ayats from a prompt, review them, then assign a Batch Name &amp; Class to save.</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  id="gemini-api-key"
+                  type="password"
+                  placeholder="Gemini API Key (saved locally)"
+                  class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+                />
+                <input
+                  id="gemini-prompt"
+                  type="text"
+                  placeholder="e.g. Surah Al-Kawthar ayats 1 to 3"
+                  class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+                />
+              </div>
+              <button
+                id="gemini-generate-btn"
+                type="button"
+                class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-emerald-deep to-gold-warm text-white font-bold text-sm shadow-sm hover:opacity-95 transition"
+              >
+                ✨ Generate Ayats with Gemini
+              </button>
+
+              <!-- AI Preview & Approve Box -->
+              <div id="gemini-preview-box" class="hidden rounded-2xl bg-cream border-2 border-emerald-deep/15 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-deep">Review Generated Ayats</p>
+                  <button id="gemini-clear-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-red-600">Clear</button>
+                </div>
+                <div id="gemini-preview-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200">
+                  <input
+                    id="gemini-batch-name"
+                    type="text"
+                    placeholder="Batch Name (e.g. Day 5 - Al-Kawthar)"
+                    class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold"
+                  />
+                  <input
+                    id="gemini-target-class"
+                    type="text"
+                    value="Grade 2"
+                    placeholder="Class / Grade (e.g. Grade 2 or All)"
+                    class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold"
+                  />
+                </div>
+                <button
+                  id="gemini-approve-save-btn"
+                  type="button"
+                  class="w-full py-3 rounded-2xl bg-emerald-deep text-white font-bold text-sm shadow-md hover:bg-emerald-light transition"
+                >
+                  ✅ Approve &amp; Save Batch to Sheet
                 </button>
               </div>
             </div>
 
-            <div id="desk-words" dir="rtl" class="arabic-big text-2xl sm:text-4xl flex flex-wrap justify-center gap-2.5 p-4 rounded-2xl bg-cream border border-emerald-deep/10"></div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-2xl bg-sunsoft/60 border border-gold-warm/30 p-3.5">
-                <span class="block text-[11px] font-bold uppercase text-amber-900 mb-1">Award Stars</span>
-                <div id="desk-stars" class="flex gap-1"></div>
+            <!-- Bulk Add Up to 5 Ayats Form -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-deep/10 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-emerald-deep">➕ Manual Add (Up to 5 Ayats)</h3>
+                  <p class="text-xs text-slate-500">Fill Batch Name, Class &amp; Surah once, then paste 1–5 ayats below.</p>
+                </div>
               </div>
-              <div class="rounded-2xl bg-cream border border-slate-200 p-3.5">
-                <label for="desk-note" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Ustad Note</label>
-                <textarea id="desk-note" rows="2" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm"></textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="batch-name-input" type="text" placeholder="Batch Name (e.g. Day 6 - Al-Asr)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input id="batch-target-class" type="text" value="Grade 2" placeholder="Class / Grade (e.g. Grade 2 or All)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input id="batch-surah-num" type="number" placeholder="Surah # (e.g. 108)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <input id="batch-surah-name" type="text" placeholder="Surah Name (e.g. Al-Kawthar)" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
               </div>
-            </div>
-
-            <div class="flex justify-end">
-              <button id="desk-save-btn" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-deep text-white font-bold text-sm shadow hover:bg-emerald-light">
-                ✅ Save Review to Sheet
+              <div id="batch-ayats-rows" class="space-y-3">
+                <!-- 5 Ayat rows populated by JS -->
+              </div>
+              <button id="add-ayats-batch-btn" type="button" class="w-full py-3 rounded-2xl bg-emerald-deep text-white font-bold text-sm hover:bg-emerald-light transition">
+                💾 Save Filled Ayats to Sheet
               </button>
             </div>
+          </div>
+
+          <!-- Add Student Form -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-deep/10 space-y-3 h-fit">
+            <h3 class="text-base font-extrabold text-emerald-deep">➕ Add New Student</h3>
+            <input id="new-stu-name" type="text" placeholder="Student Name" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="new-stu-grade" type="text" value="Grade 2" placeholder="Grade" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              <input id="new-stu-section" type="text" value="A" placeholder="Section" class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button id="add-student-btn" type="button" class="w-full py-3 rounded-2xl bg-gold-warm text-white font-bold text-sm hover:opacity-95 transition">
+              Save Student to Sheet
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Add New Ayat to DB -->
-      <section class="bg-white rounded-3xl p-5 shadow-sm border-2 border-emerald-deep/10 space-y-3">
-        <h3 class="text-sm font-extrabold text-emerald-deep">➕ Add New Ayat to Ayats Sheet</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <input id="new-surah-num" type="number" placeholder="Surah # (e.g. 108)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          <input id="new-surah-name" type="text" placeholder="Surah Name" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          <input id="new-ayah-num" type="number" placeholder="Ayah #" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          <input id="new-global-num" type="number" placeholder="Global Ayah (1-6236)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <input id="new-arabic" type="text" dir="rtl" placeholder="Arabic text..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base font-quran" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="new-translit" type="text" placeholder="Transliteration" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          <input id="new-meaning" type="text" placeholder="English meaning" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
-        <button id="add-ayat-btn" type="button" class="px-5 py-2 rounded-xl bg-emerald-deep text-white text-xs font-bold hover:bg-emerald-light">
-          Save Ayat to DB
-        </button>
-      </section>
-    </div>
-  </main>
+    </main>
+  </div>
 
   <script>
-    const API_STORAGE_KEY = 'little_qari_gas_url';
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbw_RAbah3GkBs0CEW7FcgsGpiQBO3Vs4Wk1ghxvZifdKru37IRPl3GeyGAKvIv0mwph/exec';
-    let apiUrl = localStorage.getItem(API_STORAGE_KEY) || DEFAULT_API_URL;
+    // =========================================================================
+    // CONFIGURATION & DEMO FALLBACK DATA
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw_RAbah3GkBs0CEW7FcgsGpiQBO3Vs4Wk1ghxvZifdKru37IRPl3GeyGAKvIv0mwph/exec';
 
-    // Demo fallback data (matches Code.gs setupDatabase)
+    const DEMO_AYATS = [
+      { ayat_id: '1:1', surah_number: 1, surah_name: 'Al-Fatihah', ayah: 1, global_ayah: 1, arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', translit: 'Bismillāhi r-raḥmāni r-raḥīm', meaning: 'In the name of Allah, the Most Merciful, the Most Kind.', batch_name: 'Day 1 - Al-Fatihah', target_class: 'Grade 2' },
+      { ayat_id: '1:2', surah_number: 1, surah_name: 'Al-Fatihah', ayah: 2, global_ayah: 2, arabic: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', translit: 'Al-ḥamdu lillāhi rabbi l-ʿālamīn', meaning: 'All praise is for Allah, Lord of all the worlds.', batch_name: 'Day 1 - Al-Fatihah', target_class: 'Grade 2' },
+      { ayat_id: '112:1', surah_number: 112, surah_name: 'Al-Ikhlas', ayah: 1, global_ayah: 6222, arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ', translit: 'Qul huwa llāhu aḥad', meaning: 'Say: He is Allah, the One.', batch_name: 'Day 2 - Al-Ikhlas', target_class: 'Grade 2' },
+      { ayat_id: '112:2', surah_number: 112, surah_name: 'Al-Ikhlas', ayah: 2, global_ayah: 6223, arabic: 'اللَّهُ الصَّمَدُ', translit: 'Allāhu ṣ-ṣamad', meaning: 'Allah, the Eternal Refuge.', batch_name: 'Day 2 - Al-Ikhlas', target_class: 'Grade 2' },
+      { ayat_id: '114:1', surah_number: 114, surah_name: 'An-Nas', ayah: 1, global_ayah: 6231, arabic: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ', translit: 'Qul aʿūdhu bi-rabbi n-nās', meaning: 'Say: I seek refuge in the Lord of mankind.', batch_name: 'Day 3 - An-Nas', target_class: 'Grade 2' },
+    ];
+
+    const DEMO_STUDENTS = [
+      { student_id: 'STU-001', name: 'Amina', grade: 'Grade 2' },
+      { student_id: 'STU-002', name: 'Yusuf', grade: 'Grade 2' },
+      { student_id: 'STU-003', name: 'Fatima', grade: 'Grade 2' },
+    ];
+
+    const DEMO_RESPONSES = [
+      {
+        response_id: 'RES-DEMO-1',
+        student_id: 'STU-002',
+        student_name: 'Yusuf',
+        ayat_id: '112:1',
+        surah_number: 112,
+        surah_name: 'Al-Ikhlas',
+        ayah: 1,
+        global_ayah: 6222,
+        arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ',
+        audio_file_id: '',
+        audio_file_link: '',
+        duration_sec: 4,
+        status: 'pending',
+        stars: 0,
+        word_marks_json: JSON.stringify(['good', 'good', 'good', 'practice']),
+        ustad_note: '',
+      },
+    ];
+
+    // =========================================================================
+    // STATE & HELPERS
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+
     let db = {
-      ayats: [
-        { ayat_id: '1:1', surah_number: 1, surah_name: 'Al-Fatihah', ayah: 1, global_ayah: 1, arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', translit: 'Bismillāhi r-raḥmāni r-raḥīm', meaning: 'In the name of Allah, the Most Merciful.', difficulty: 'Easy' },
-        { ayat_id: '112:1', surah_number: 112, surah_name: 'Al-Ikhlas', ayah: 1, global_ayah: 6222, arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ', translit: 'Qul huwa llāhu aḥad', meaning: 'Say: He is Allah, the One.', difficulty: 'Easy' },
-        { ayat_id: '114:1', surah_number: 114, surah_name: 'An-Nas', ayah: 1, global_ayah: 6231, arabic: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ', translit: 'Qul aʿūdhu bi-rabbi n-nās', meaning: 'Say: I seek refuge in the Lord of mankind.', difficulty: 'Easy' },
-      ],
-      students: [
-        { student_id: 'STU-001', name: 'Amina', grade: 'Grade 2', section: 'A' },
-        { student_id: 'STU-002', name: 'Yusuf', grade: 'Grade 2', section: 'A' },
-      ],
-      responses: [
-        { response_id: 'RES-DEMO-1', student_id: 'STU-002', student_name: 'Yusuf', ayat_id: '112:1', surah_number: 112, surah_name: 'Al-Ikhlas', ayah: 1, global_ayah: 6222, arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ', audio_file_link: '', duration_sec: 4, status: 'pending', stars: 0, word_marks_json: '["good","good","good","practice"]', ustad_note: '', submitted_at: new Date().toISOString() },
-      ],
+      ayats: DEMO_AYATS.slice(),
+      students: DEMO_STUDENTS.slice(),
+      responses: DEMO_RESPONSES.slice(),
     };
-
+    let sessionRole = null; // 'student' | 'admin'
+    let activeStudentId = 'STU-001';
+    let adminPassword = '';
     let activeAyatIdx = 0;
+    let activeBatchKey = null;
+    let readAllMode = true;
     let activeResId = null;
+    let ustadSearchQuery = '';
+    let ustadStatusFilter = 'all'; // 'all' | 'pending' | 'reviewed'
+    let pendingGeminiAyats = [];
     let isRecording = false;
+    let recTimer = null;
     let mediaRecorder = null;
     let recChunks = [];
-    let currentAudioBase64 = null;
-    let currentAudioUrl = null;
     let currentDuration = 0;
-    let recTimer = null;
+    let currentAudioUrl = null;
+    let currentAudioBase64 = null;
     let activeAudio = null;
-
-    const $ = (id) => document.getElementById(id);
+    let qariQueueActive = false;
     let toastTimer = null;
+
     function toast(msg) {
       $('toast-msg').textContent = msg;
       $('toast').classList.remove('hidden');
@@ -304,66 +675,167 @@
       toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3200);
     }
 
-    function parseMarks(val, arabic) {
-      if (Array.isArray(val)) return val;
+    function stopAudio() {
+      qariQueueActive = false;
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+        activeAudio = null;
+      }
+      const prev = $('student-preview-audio');
+      if (prev && !prev.paused) prev.pause();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const qBtn = $('listen-qari-btn');
+      if (qBtn) qBtn.textContent = '🔊 Listen to Qari';
+    }
+
+    function playQariBatch(ayats, batchName) {
+      if (!Array.isArray(ayats) || !ayats.length) return;
+      stopAudio();
+      qariQueueActive = true;
+      const qBtn = $('listen-qari-btn');
+
+      // Always prepend Bismillah (global_ayah 1) unless the first ayah is already Surah 1:1
+      const firstIsBismi = Number(ayats[0].global_ayah) === 1 || (Number(ayats[0].surah_number) === 1 && Number(ayats[0].ayah) === 1);
+      const queue = firstIsBismi
+        ? ayats.slice()
+        : [{ global_ayah: 1, surah_number: 1, ayah: 1, surah_name: 'Bismillah', arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', isBismi: true }, ...ayats];
+
+      let idx = 0;
+      const label = batchName || (ayats[0] && ayats[0].batch_name) || 'Batch';
+      toast(`Playing ${label}: Bismillah + ${ayats.length} ayah(s)`);
+
+      function playNext() {
+        if (!qariQueueActive || idx >= queue.length) {
+          stopAudio();
+          return;
+        }
+        const a = queue[idx];
+        const stepLabel = a.isBismi
+          ? `Bismi`
+          : `${a.surah_name || ''} ${a.surah_number}:${a.ayah}`.trim();
+        if (qBtn) qBtn.textContent = `■ Stop Qari (${stepLabel} • ${idx + 1}/${queue.length})`;
+        const url = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.global_ayah || 1}.mp3`;
+        activeAudio = new Audio(url);
+        activeAudio.onended = () => {
+          idx++;
+          playNext();
+        };
+        activeAudio.onerror = () => {
+          if ('speechSynthesis' in window && a.arabic) {
+            const u = new SpeechSynthesisUtterance(a.arabic);
+            u.lang = 'ar-SA';
+            u.rate = 0.8;
+            u.onend = () => {
+              idx++;
+              playNext();
+            };
+            u.onerror = () => {
+              idx++;
+              playNext();
+            };
+            window.speechSynthesis.speak(u);
+          } else {
+            idx++;
+            playNext();
+          }
+        };
+        activeAudio.play().catch(() => activeAudio.onerror());
+      }
+
+      playNext();
+    }
+
+    function playQari(globalAyah, fallbackArabic) {
+      stopAudio();
+      const url = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalAyah || 1}.mp3`;
+      activeAudio = new Audio(url);
+      activeAudio.onended = stopAudio;
+      activeAudio.onerror = () => {
+        stopAudio();
+        if ('speechSynthesis' in window && fallbackArabic) {
+          const u = new SpeechSynthesisUtterance(fallbackArabic);
+          u.lang = 'ar-SA';
+          u.rate = 0.8;
+          window.speechSynthesis.speak(u);
+          toast('Playing Arabic speech preview.');
+        } else {
+          toast('Could not play Qari audio.');
+        }
+      };
+      activeAudio.play().catch(() => activeAudio.onerror());
+    }
+
+    function parseMarks(jsonStr, arabic) {
       try {
-        const parsed = JSON.parse(val || '[]');
+        const parsed = JSON.parse(jsonStr || '[]');
         if (Array.isArray(parsed) && parsed.length) return parsed;
       } catch (e) {}
-      return (arabic || '').split(/\s+/).map(() => 'good');
+      return (arabic || '').split(/\s+/).filter(Boolean).map(() => 'good');
     }
 
-    function stopAudio() {
-      if (activeAudio) { activeAudio.pause(); activeAudio = null; }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    function extractDriveFileId(res) {
+      if (res && res.audio_file_id) return String(res.audio_file_id).trim();
+      const link = String((res && res.audio_file_link) || '');
+      const m = link.match(/[?&]id=([^&]+)/) || link.match(/\/d\/([^/]+)/);
+      return m ? m[1] : '';
     }
 
-    function playAudio(url, fallbackArabic) {
-      stopAudio();
-      if (url) {
-        activeAudio = new Audio(url);
-        activeAudio.play().catch(() => {
-          if ('speechSynthesis' in window) {
-            const u = new SpeechSynthesisUtterance(fallbackArabic);
-            u.lang = 'ar-SA'; u.rate = 0.8;
-            window.speechSynthesis.speak(u);
-          }
-        });
-      } else if ('speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(fallbackArabic);
-        u.lang = 'ar-SA'; u.rate = 0.78;
-        window.speechSynthesis.speak(u);
-        toast('Playing browser voice preview.');
+    function populateStudentLogin() {
+      const sel = $('login-student-select');
+      if (!sel) return;
+      sel.innerHTML = '';
+      db.students.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.student_id;
+        opt.textContent = `${s.name} (${s.grade || 'Grade 2'})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderAll() {
+      if (sessionRole === 'student') {
+        renderStudentView();
+      } else if (sessionRole === 'admin') {
+        renderUstadView();
+        renderAdminReports();
       }
     }
 
     async function syncFromSheet() {
-      if (!apiUrl) {
-        $('db-status-pill').textContent = 'Demo Mode';
-        $('db-status-pill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
-        renderAll();
-        return;
+      const pill = $('db-status-pill');
+      if (pill) {
+        pill.textContent = 'Syncing...';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
       }
       try {
-        const res = await fetch(`${apiUrl}?action=getAll`);
-        const json = await res.json();
-        if (json.ok) {
-          db.ayats = json.ayats.length ? json.ayats : db.ayats;
-          db.students = json.students.length ? json.students : db.students;
-          db.responses = json.responses || [];
-          $('db-status-pill').textContent = 'Sheet Connected';
-          $('db-status-pill').className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800 border border-green-200';
-          toast('Synced with Google Sheet DB!');
+        const res = await fetch(`${API_URL}?action=getAll`);
+        const data = await res.json();
+        if (data && data.ok) {
+          if (Array.isArray(data.ayats) && data.ayats.length) db.ayats = data.ayats;
+          if (Array.isArray(data.students) && data.students.length) db.students = data.students;
+          if (Array.isArray(data.responses)) db.responses = data.responses;
+          if (pill) {
+            pill.textContent = 'Live DB';
+            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800 border border-green-200';
+          }
+          populateStudentLogin();
+          renderAll();
+        } else {
+          throw new Error((data && data.error) || 'Invalid response');
         }
       } catch (e) {
-        toast('Could not reach Sheet URL. Using local data.');
+        if (pill) {
+          pill.textContent = 'Demo Mode';
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-300';
+        }
+        populateStudentLogin();
+        renderAll();
       }
-      renderAll();
     }
 
     async function postToSheet(payload) {
-      if (!apiUrl) return { ok: true, local: true };
-      const res = await fetch(apiUrl, {
+      const res = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
@@ -371,158 +843,687 @@
       return res.json();
     }
 
-    function renderAll() {
-      // Student dropdown
-      const sel = $('student-select');
-      const prev = sel.value;
-      sel.innerHTML = db.students.map(s => `<option value="${s.student_id}">${s.name} (${s.grade || 'Grade 2'})</option>`).join('');
-      if (prev) sel.value = prev;
+    function getBatchGroupsForStudent(stu) {
+      const stuClass = String((stu && stu.grade) || 'Grade 2').trim().toLowerCase();
+      const stuId = stu ? stu.student_id : '';
+      const map = new Map();
 
-      const activeStudentId = sel.value;
+      db.ayats.forEach((a) => {
+        const target = String(a.target_class || 'All').trim().toLowerCase();
+        // Show assignment if it matches student's class or is for All classes
+        if (target && target !== 'all' && target !== stuClass) return;
+
+        const batchName = String(a.batch_name || `${a.surah_name}`).trim();
+        const key = batchName;
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            batch_name: batchName,
+            surah_number: a.surah_number,
+            surah_name: a.surah_name,
+            target_class: a.target_class || 'All',
+            ayats: [],
+            completed: false,
+            statusLabel: 'Pending',
+          });
+        }
+        map.get(key).ayats.push(a);
+      });
+
+      // Fallback: if no class-specific batches matched, show all ayats grouped by batch
+      if (map.size === 0) {
+        db.ayats.forEach((a) => {
+          const batchName = String(a.batch_name || `${a.surah_name}`).trim();
+          if (!map.has(batchName)) {
+            map.set(batchName, {
+              key: batchName,
+              batch_name: batchName,
+              surah_number: a.surah_number,
+              surah_name: a.surah_name,
+              target_class: a.target_class || 'All',
+              ayats: [],
+              completed: false,
+              statusLabel: 'Pending',
+            });
+          }
+          map.get(batchName).ayats.push(a);
+        });
+      }
+
+      // Check completion status for this student
+      const myResponses = db.responses.filter((r) => r.student_id === stuId);
+      const groups = Array.from(map.values());
+      groups.forEach((g) => {
+        const done = myResponses.some(
+          (r) =>
+            String(r.ayat_id) === `BATCH:${g.batch_name}` ||
+            (String(r.surah_number) === String(g.surah_number) &&
+              (String(r.ayat_id).endsWith(':ALL') || g.ayats.some((a) => String(a.ayat_id) === String(r.ayat_id))))
+        );
+        g.completed = done;
+        g.statusLabel = done ? 'Completed' : 'Pending';
+      });
+
+      // Sort: Pending FIRST, Completed LAST
+      groups.sort((a, b) => Number(a.completed) - Number(b.completed));
+      return groups;
+    }
+
+    function getActiveGroup() {
+      const stu = db.students.find((s) => s.student_id === activeStudentId) || db.students[0];
+      const groups = getBatchGroupsForStudent(stu);
+      if (!groups.length) return null;
+      return groups.find((g) => g.key === activeBatchKey) || groups[0];
+    }
+
+    function renderStudentView() {
+      const stu = db.students.find((s) => s.student_id === activeStudentId) || db.students[0];
+      const stuId = stu ? stu.student_id : '';
+      $('student-name-display').textContent = stu ? `${stu.name} (${stu.grade || 'Grade 2'})` : 'Student';
+      $('student-class-hint').textContent = `Showing assignments for ${stu ? (stu.grade || 'Grade 2') : 'Grade 2'}`;
+
       const myStars = db.responses
-        .filter(r => r.student_id === activeStudentId && r.status === 'reviewed')
+        .filter((r) => r.student_id === stuId && r.status === 'reviewed')
         .reduce((sum, r) => sum + (Number(r.stars) || 0), 0);
       $('student-stars-total').textContent = myStars;
 
-      const pendingCount = db.responses.filter(r => r.status === 'pending').length;
-      $('pending-pill').textContent = pendingCount;
-      $('pending-pill').classList.toggle('hidden', pendingCount === 0);
+      const groups = getBatchGroupsForStudent(stu);
+      const group = getActiveGroup();
+      if (group) activeBatchKey = group.key;
+      const groupAyats = group ? group.ayats : [];
+      if (activeAyatIdx >= groupAyats.length) activeAyatIdx = 0;
 
-      // Ayat chips
-      const chips = $('ayat-chips');
-      chips.innerHTML = '';
-      db.ayats.forEach((a, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `px-3.5 py-1.5 rounded-2xl text-xs font-bold border-2 transition ${idx === activeAyatIdx ? 'bg-emerald-deep text-white border-emerald-deep' : 'bg-white text-slate-700 border-slate-200'}`;
-        b.textContent = `${a.surah_name} ${a.surah_number}:${a.ayah}`;
-        b.onclick = () => { activeAyatIdx = idx; renderAll(); };
-        chips.appendChild(b);
-      });
-
-      const ayat = db.ayats[activeAyatIdx] || db.ayats[0];
-      if (ayat) {
-        $('verse-badge').textContent = `Surah ${ayat.surah_number}:${ayat.ayah} • ${ayat.surah_name}`;
-        $('verse-meta').textContent = ayat.difficulty || 'Easy';
-        $('arabic-display').textContent = ayat.arabic;
-        $('translit-display').textContent = ayat.translit || '';
-        $('meaning-display').textContent = ayat.meaning ? `"${ayat.meaning}"` : '';
-      }
-
-      // Student responses list
-      const rList = $('student-responses-list');
-      if (!db.responses.length) {
-        rList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No responses yet.</p>';
-      } else {
-        rList.innerHTML = db.responses.slice(0, 12).map(r => `
-          <div class="rounded-2xl border border-slate-200 bg-cream/70 p-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-deep text-white text-[10px] font-bold">${r.surah_name} ${r.surah_number}:${r.ayah}</span>
-              <span class="text-xs font-bold text-slate-700 ml-1">${r.student_name}</span>
-              <span class="ml-1 text-[10px] font-bold ${r.status === 'reviewed' ? 'text-green-700' : 'text-amber-700'}">${r.status === 'reviewed' ? '⭐'.repeat(Number(r.stars) || 0) : 'Pending'}</span>
-              ${r.ustad_note ? `<p class="text-xs text-emerald-deep mt-1">Ustad: "${r.ustad_note}"</p>` : ''}
-            </div>
-            ${r.audio_file_link ? `<a href="${r.audio_file_link}" target="_blank" class="px-3 py-1 rounded-xl bg-skysoft border border-sky-300 text-sky-800 text-xs font-bold">Drive Audio</a>` : ''}
-          </div>
-        `).join('');
-      }
-
-      renderUstad();
-    }
-
-    function renderUstad() {
-      const q = $('ustad-queue');
-      q.innerHTML = '';
-      db.responses.forEach(r => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `w-full text-left p-3 rounded-2xl border-2 transition ${r.response_id === activeResId ? 'border-emerald-deep bg-emerald-soft/70' : 'border-slate-200 bg-cream/60'}`;
-        b.innerHTML = `
-          <div class="flex justify-between text-xs font-bold">
-            <span class="text-emerald-deep">${r.student_name}</span>
-            <span class="${r.status === 'reviewed' ? 'text-green-700' : 'text-amber-700'}">${r.status}</span>
-          </div>
-          <p class="text-[11px] text-slate-500">${r.surah_name} ${r.surah_number}:${r.ayah}</p>
-        `;
-        b.onclick = () => { activeResId = r.response_id; renderUstad(); };
-        q.appendChild(b);
-      });
-
-      const sub = db.responses.find(r => r.response_id === activeResId);
-      if (!sub) { $('desk-empty').classList.remove('hidden'); $('desk-body').classList.add('hidden'); return; }
-      $('desk-empty').classList.add('hidden');
-      $('desk-body').classList.remove('hidden');
-      $('desk-student').textContent = sub.student_name;
-      $('desk-ref').textContent = `Surah ${sub.surah_number}:${sub.ayah} • ${sub.surah_name}`;
-      $('desk-note').value = sub.ustad_note || '';
-      const linkEl = $('desk-audio-link');
-      if (sub.audio_file_link) { linkEl.href = sub.audio_file_link; linkEl.classList.remove('hidden'); }
-      else linkEl.classList.add('hidden');
-
-      const words = (sub.arabic || '').split(/\s+/);
-      const marks = parseMarks(sub.word_marks_json, sub.arabic);
-      const wWrap = $('desk-words');
-      wWrap.innerHTML = '';
-      words.forEach((w, i) => {
-        const m = marks[i] || 'good';
+      // Batch / Assignment pills (Pending first, Completed marked ✓)
+      const pills = $('student-ayat-pills');
+      pills.innerHTML = '';
+      groups.forEach((g) => {
+        const active = group && g.key === group.key;
         const btn = document.createElement('button');
         btn.type = 'button';
-        const style = m === 'practice' ? 'bg-amber-50 border-amber-400 text-amber-900' : (m === 'missed' ? 'bg-red-50 border-red-400 text-red-900' : 'bg-green-50 border-green-300 text-green-900');
-        btn.className = `px-3 py-1 rounded-2xl border-2 flex flex-col items-center ${style}`;
-        btn.innerHTML = `<span>${w}</span><span class="font-sans text-[10px] font-bold">${m === 'practice' ? '~' : m === 'missed' ? '✕' : '✓'}</span>`;
+        btn.className = `shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold border-2 transition flex items-center gap-1.5 ${
+          active
+            ? 'bg-emerald-deep text-white border-emerald-deep shadow-sm'
+            : g.completed
+              ? 'bg-green-50 text-green-800 border-green-300 hover:border-green-500'
+              : 'bg-amber-50 text-amber-900 border-amber-300 hover:border-amber-500'
+        }`;
+        btn.innerHTML = `
+          <span>${g.completed ? '✅' : '⏳'}</span>
+          <span>${g.batch_name}</span>
+          <span class="opacity-75">(${g.ayats.length})</span>
+        `;
         btn.onclick = () => {
-          const order = ['good', 'practice', 'missed'];
-          marks[i] = order[(order.indexOf(m) + 1) % 3];
-          sub.word_marks_json = JSON.stringify(marks);
-          renderUstad();
+          stopAudio();
+          activeBatchKey = g.key;
+          activeAyatIdx = 0;
+          $('confirm-upload-bar').classList.add('hidden');
+          renderStudentView();
         };
-        wWrap.appendChild(btn);
+        pills.appendChild(btn);
       });
 
-      const sWrap = $('desk-stars');
-      sWrap.innerHTML = '';
+      const toggleAllBtn = $('toggle-all-ayats-btn');
+      if (toggleAllBtn) {
+        toggleAllBtn.textContent = readAllMode
+          ? '📖 Single Ayah Mode'
+          : `📖 Read Full Batch (${group ? group.ayats.length : 0})`;
+        toggleAllBtn.className = readAllMode
+          ? 'px-3 py-1 rounded-full text-xs font-bold border-2 border-emerald-deep bg-emerald-deep text-white shadow-sm transition'
+          : 'px-3 py-1 rounded-full text-xs font-bold border-2 border-emerald-deep/25 bg-white text-emerald-deep hover:bg-emerald-soft transition';
+      }
+
+      if (readAllMode && groupAyats.length) {
+        $('verse-badge').textContent = `${group.completed ? '✅ Completed' : '⏳ Pending'} • ${groupAyats.length} Ayat(s)`;
+        $('verse-surah-name').textContent = `${group.batch_name}`;
+        $('arabic-display').innerHTML = groupAyats
+          .map((a) => `<span class="inline-block mx-1">${a.arabic} <span class="text-gold-warm text-xl sm:text-2xl font-sans font-bold">﴿${a.ayah}﴾</span></span>`)
+          .join(' ');
+        $('translit-display').textContent = groupAyats.map((a) => `${a.ayah}. ${a.translit || ''}`).filter((t) => t.length > 3).join(' • ');
+        $('meaning-display').textContent = `Read all ${groupAyats.length} ayat(s) of "${group.batch_name}" together in one voice, then confirm your upload.`;
+        $('prev-verse-btn').disabled = true;
+        $('next-verse-btn').disabled = true;
+      } else {
+        const ayat = groupAyats[activeAyatIdx] || groupAyats[0];
+        if (ayat) {
+          $('verse-badge').textContent = `${group.batch_name} • ${ayat.surah_number}:${ayat.ayah}`;
+          $('verse-surah-name').textContent = ayat.surah_name;
+          $('arabic-display').textContent = ayat.arabic;
+          $('translit-display').textContent = ayat.translit || '';
+          $('meaning-display').textContent = ayat.meaning ? `"${ayat.meaning}"` : '';
+          $('prev-verse-btn').disabled = activeAyatIdx <= 0;
+          $('next-verse-btn').disabled = activeAyatIdx >= groupAyats.length - 1;
+        }
+      }
+
+      // Student's submitted recordings
+      const myRes = db.responses.filter((r) => r.student_id === stuId);
+      const list = $('student-responses-list');
+      if (!myRes.length) {
+        list.innerHTML = `<p class="text-center text-sm text-slate-400 py-5">No recordings yet. Record a verse above and tap Confirm &amp; Upload!</p>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      myRes.forEach((r) => {
+        const isRev = r.status === 'reviewed';
+        const words = (r.arabic || '').split(/\s+/).filter(Boolean);
+        const marks = parseMarks(r.word_marks_json, r.arabic);
+        const flaggedCount = marks.filter((m) => m === 'practice' || m === 'missed').length;
+
+        let arabicHtml = `<p dir="rtl" class="font-quran text-2xl text-slate-900 leading-loose">${r.arabic}</p>`;
+        if (isRev && words.length) {
+          const chips = words.map((w, idx) => {
+            const m = marks[idx] || 'good';
+            if (m === 'practice') {
+              return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-amber-50 border border-amber-400 text-amber-900"><span class="font-quran text-xl leading-tight">${w}</span><span class="font-sans text-[9px] font-bold">~ Practice</span></span>`;
+            }
+            if (m === 'missed') {
+              return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-red-50 border border-red-400 text-red-900"><span class="font-quran text-xl leading-tight">${w}</span><span class="font-sans text-[9px] font-bold">✕ Missed</span></span>`;
+            }
+            return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-green-50/70 border border-green-200 text-green-900"><span class="font-quran text-xl leading-tight">${w}</span><span class="font-sans text-[9px] font-bold">✓</span></span>`;
+          }).join('');
+          arabicHtml = `<div dir="rtl" class="flex flex-wrap items-center gap-1.5 py-1">${chips}</div>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-cream/70 p-4 space-y-2';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-deep text-white text-[11px] font-bold">
+              ${r.surah_name} ${r.surah_number}:${r.ayah}
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              isRev ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
+            }">${isRev ? 'Reviewed' : 'Waiting for Ustad'}</span>
+            ${isRev ? `<span class="text-sm">${'⭐'.repeat(Number(r.stars) || 0)}</span>` : ''}
+            ${isRev && flaggedCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">${flaggedCount} word(s) to practice</span>` : ''}
+          </div>
+          ${arabicHtml}
+          ${r.ustad_note ? `<p class="text-xs text-emerald-deep font-semibold bg-emerald-soft px-3 py-1.5 rounded-xl inline-block">Ustad Note: "${r.ustad_note}"</p>` : ''}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderUstadView() {
+      const queue = $('ustad-queue-list');
+      queue.innerHTML = '';
+
+      const q = (ustadSearchQuery || '').trim().toLowerCase();
+      const filteredResponses = db.responses.filter((sub) => {
+        if (ustadStatusFilter !== 'all' && sub.status !== ustadStatusFilter) return false;
+        if (!q) return true;
+        const hay = `${sub.student_name || ''} ${sub.surah_name || ''} ${sub.surah_number || ''} ${sub.ayah || ''} ${sub.ayat_id || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filteredResponses.length) {
+        queue.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${db.responses.length ? 'No matching submissions.' : 'No submissions yet.'}</p>`;
+        if (!db.responses.length) {
+          $('ustad-empty-desk').classList.remove('hidden');
+          $('ustad-marking-desk').classList.add('hidden');
+        }
+        return;
+      }
+
+      filteredResponses.forEach((sub) => {
+        const active = sub.response_id === activeResId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3.5 rounded-2xl border-2 transition ${
+          active ? 'border-emerald-deep bg-emerald-soft/70' : 'border-slate-200 bg-cream/60 hover:bg-white'
+        }`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-sm text-emerald-deep">${sub.student_name}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              sub.status === 'reviewed' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
+            }">${sub.status === 'reviewed' ? '✓ Reviewed' : 'Pending'}</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-0.5">${sub.surah_name} ${sub.surah_number}:${sub.ayah}</p>
+        `;
+        btn.onclick = () => {
+          activeResId = sub.response_id;
+          renderUstadView();
+        };
+        queue.appendChild(btn);
+      });
+
+      const activeSub = db.responses.find((r) => r.response_id === activeResId);
+      if (!activeSub) {
+        $('ustad-empty-desk').classList.remove('hidden');
+        $('ustad-marking-desk').classList.add('hidden');
+        return;
+      }
+
+      $('ustad-empty-desk').classList.add('hidden');
+      $('ustad-marking-desk').classList.remove('hidden');
+      $('desk-student-name').textContent = activeSub.student_name;
+      $('desk-verse-ref').textContent = `Surah ${activeSub.surah_number}:${activeSub.ayah} • ${activeSub.surah_name}`;
+      $('desk-note-input').value = activeSub.ustad_note || '';
+
+      // Embedded Google Drive audio player
+      const driveId = extractDriveFileId(activeSub);
+      const wrap = $('desk-drive-player-wrap');
+      const iframe = $('desk-drive-iframe');
+      const noAudio = $('desk-no-audio-note');
+      if (driveId) {
+        const previewUrl = `https://drive.google.com/file/d/${driveId}/preview`;
+        if (iframe.src !== previewUrl) iframe.src = previewUrl;
+        wrap.classList.remove('hidden');
+        noAudio.classList.add('hidden');
+      } else {
+        iframe.src = '';
+        wrap.classList.add('hidden');
+        noAudio.classList.remove('hidden');
+      }
+
+      // Word chips
+      const words = (activeSub.arabic || '').split(/\s+/).filter(Boolean);
+      const marks = parseMarks(activeSub.word_marks_json, activeSub.arabic);
+      const wordsWrap = $('desk-words-container');
+      wordsWrap.innerHTML = '';
+      words.forEach((w, idx) => {
+        const m = marks[idx] || 'good';
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        let style = 'bg-green-50 border-green-300 text-green-900';
+        let tag = '✓';
+        if (m === 'practice') {
+          style = 'bg-amber-50 border-amber-400 text-amber-900';
+          tag = '~';
+        } else if (m === 'missed') {
+          style = 'bg-red-50 border-red-400 text-red-900';
+          tag = '✕';
+        }
+        chip.className = `word-chip px-3 py-1.5 rounded-2xl border-2 flex flex-col items-center ${style}`;
+        chip.innerHTML = `<span>${w}</span><span class="font-sans text-[10px] font-extrabold mt-0.5">${tag}</span>`;
+        chip.onclick = () => {
+          const order = ['good', 'practice', 'missed'];
+          marks[idx] = order[(order.indexOf(marks[idx] || 'good') + 1) % order.length];
+          activeSub.word_marks_json = JSON.stringify(marks);
+          renderUstadView();
+        };
+        wordsWrap.appendChild(chip);
+      });
+
+      // Stars picker
+      const starsWrap = $('desk-stars-picker');
+      starsWrap.innerHTML = '';
       for (let i = 1; i <= 5; i++) {
-        const s = document.createElement('button');
-        s.type = 'button';
-        s.className = `text-2xl ${i <= (Number(sub.stars) || 0) ? 'opacity-100' : 'opacity-30 grayscale'}`;
-        s.textContent = '⭐';
-        s.onclick = () => { sub.stars = i; renderUstad(); };
-        sWrap.appendChild(s);
+        const sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = `text-2xl sm:text-3xl transition hover:scale-110 ${i <= (Number(activeSub.stars) || 0) ? 'opacity-100' : 'opacity-30 grayscale'}`;
+        sb.textContent = '⭐';
+        sb.onclick = () => {
+          activeSub.stars = i;
+          renderUstadView();
+        };
+        starsWrap.appendChild(sb);
       }
     }
 
-    // Recording
+    function computeStudentStats(stu) {
+      const subs = db.responses.filter((r) => r.student_id === stu.student_id);
+      const reviewed = subs.filter((r) => r.status === 'reviewed');
+      const pending = subs.length - reviewed.length;
+      const totalStars = reviewed.reduce((sum, r) => sum + (Number(r.stars) || 0), 0);
+      const avgStars = reviewed.length ? totalStars / reviewed.length : 0;
+
+      let goodCount = 0;
+      let practiceCount = 0;
+      let missedCount = 0;
+      reviewed.forEach((r) => {
+        const marks = parseMarks(r.word_marks_json, r.arabic);
+        marks.forEach((m) => {
+          if (m === 'practice') practiceCount++;
+          else if (m === 'missed') missedCount++;
+          else goodCount++;
+        });
+      });
+      const totalWords = goodCount + practiceCount + missedCount;
+      const accuracyPct = totalWords
+        ? Math.round(((goodCount + practiceCount * 0.5) / totalWords) * 100)
+        : 0;
+
+      let gradeLabel = 'No Reviews Yet';
+      let gradeClass = 'bg-slate-100 text-slate-600';
+      if (reviewed.length) {
+        if (accuracyPct >= 85 && avgStars >= 4) {
+          gradeLabel = '🌟 Excellent';
+          gradeClass = 'bg-green-100 text-green-800';
+        } else if (accuracyPct >= 65) {
+          gradeLabel = '👍 Good Progress';
+          gradeClass = 'bg-amber-100 text-amber-800';
+        } else {
+          gradeLabel = '🎯 Needs Support';
+          gradeClass = 'bg-red-100 text-red-800';
+        }
+      }
+
+      return {
+        student: stu,
+        totalSubs: subs.length,
+        reviewedCount: reviewed.length,
+        pendingCount: pending,
+        totalStars,
+        avgStars,
+        accuracyPct,
+        goodCount,
+        practiceCount,
+        missedCount,
+        gradeLabel,
+        gradeClass,
+      };
+    }
+
+    function renderAdminReports() {
+      const grid = $('admin-reports-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      db.students.forEach((stu) => {
+        const st = computeStudentStats(stu);
+        const subs = db.responses.filter((r) => r.student_id === stu.student_id);
+
+        let responsesHtml = '';
+        if (!subs.length) {
+          responsesHtml = `<p class="text-xs text-slate-400 italic py-2 text-center bg-white/70 rounded-xl border border-dashed border-slate-200">No responses submitted yet.</p>`;
+        } else {
+          responsesHtml = subs.map((r) => {
+            const isRev = r.status === 'reviewed';
+            const words = (r.arabic || '').split(/\s+/).filter(Boolean);
+            const marks = parseMarks(r.word_marks_json, r.arabic);
+            const chips = words.map((w, idx) => {
+              const m = marks[idx] || 'good';
+              if (m === 'practice') {
+                return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-400 text-amber-900"><span class="font-quran text-lg leading-tight">${w}</span><span class="font-sans text-[8px] font-bold">~ Practice</span></span>`;
+              }
+              if (m === 'missed') {
+                return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-lg bg-red-50 border border-red-400 text-red-900"><span class="font-quran text-lg leading-tight">${w}</span><span class="font-sans text-[8px] font-bold">✕ Missed</span></span>`;
+              }
+              return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-lg bg-green-50/70 border border-green-200 text-green-900"><span class="font-quran text-lg leading-tight">${w}</span><span class="font-sans text-[8px] font-bold">✓</span></span>`;
+            }).join('');
+
+            return `
+              <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-deep text-white text-[10px] font-bold">
+                      ${r.surah_name} ${r.surah_number}:${r.ayah}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      isRev ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
+                    }">${isRev ? 'Reviewed' : 'Pending'}</span>
+                    ${isRev ? `<span class="text-xs">${'⭐'.repeat(Number(r.stars) || 0)}</span>` : ''}
+                  </div>
+                  <button
+                    type="button"
+                    data-open-res="${r.response_id}"
+                    class="px-2.5 py-1 rounded-lg bg-emerald-soft border border-emerald-deep/20 text-emerald-deep text-[10px] font-bold hover:bg-emerald-deep/10 transition"
+                  >
+                    Open Review →
+                  </button>
+                </div>
+                <div dir="rtl" class="flex flex-wrap items-center gap-1.5">${chips}</div>
+                ${r.ustad_note ? `<p class="text-[11px] text-emerald-deep font-semibold bg-emerald-soft/70 px-2.5 py-1 rounded-lg">Ustad Note: "${r.ustad_note}"</p>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border-2 border-emerald-deep/10 bg-cream/60 p-4 space-y-3';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-base font-extrabold text-emerald-deep">${stu.name}</h4>
+              <p class="text-xs text-slate-500 font-medium">${stu.grade || 'Grade 2'} • ${st.totalSubs} submission(s)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${st.gradeClass}">${st.gradeLabel}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-white border border-slate-200 p-2">
+              <span class="block text-[10px] font-bold uppercase text-slate-500">Accuracy</span>
+              <span class="text-base font-extrabold text-emerald-deep">${st.reviewedCount ? st.accuracyPct + '%' : '—'}</span>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 p-2">
+              <span class="block text-[10px] font-bold uppercase text-slate-500">Avg Stars</span>
+              <span class="text-base font-extrabold text-amber-700">${st.reviewedCount ? st.avgStars.toFixed(1) + '⭐' : '—'}</span>
+            </div>
+            <div class="rounded-xl bg-white border border-slate-200 p-2">
+              <span class="block text-[10px] font-bold uppercase text-slate-500">Reviewed</span>
+              <span class="text-base font-extrabold text-slate-800">${st.reviewedCount}/${st.totalSubs}</span>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-deep rounded-full transition-all" style="width: ${st.reviewedCount ? st.accuracyPct : 0}%"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+            <div class="flex items-center gap-2">
+              <span class="text-green-700">✓ ${st.goodCount}</span>
+              <span class="text-amber-700">~ ${st.practiceCount}</span>
+              <span class="text-red-700">✕ ${st.missedCount}</span>
+            </div>
+            <span class="text-amber-800">Pending: ${st.pendingCount}</span>
+          </div>
+
+          <div class="pt-2 border-t border-emerald-deep/10 space-y-2">
+            <button
+              type="button"
+              data-toggle-report
+              class="w-full py-2 rounded-xl bg-white border border-emerald-deep/20 text-emerald-deep text-xs font-bold hover:bg-emerald-soft transition"
+            >
+              Show Report (${subs.length}) ▼
+            </button>
+            <div data-report-details class="hidden space-y-2 max-h-80 overflow-y-auto pr-1 pt-1">
+              ${responsesHtml}
+            </div>
+          </div>
+        `;
+        const toggleBtn = card.querySelector('[data-toggle-report]');
+        const detailsEl = card.querySelector('[data-report-details]');
+        if (toggleBtn && detailsEl) {
+          toggleBtn.onclick = () => {
+            const isHidden = detailsEl.classList.toggle('hidden');
+            toggleBtn.textContent = isHidden
+              ? `Show Report (${subs.length}) ▼`
+              : `Hide Report ▲`;
+          };
+        }
+        card.querySelectorAll('[data-open-res]').forEach((btn) => {
+          btn.onclick = () => {
+            activeResId = btn.getAttribute('data-open-res');
+            $('admin-tab-review').click();
+            renderUstadView();
+          };
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderBatchAyatRows() {
+      const container = $('batch-ayats-rows');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const row = document.createElement('div');
+        row.className = 'rounded-2xl border border-slate-200 bg-cream/60 p-3 space-y-2';
+        row.innerHTML = `
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Ayat ${i}</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input data-batch-ayah="${i}" type="number" placeholder="Ayah # (e.g. ${i})" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            <input data-batch-global="${i}" type="number" placeholder="Global Ayah #" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+          <input data-batch-arabic="${i}" type="text" dir="rtl" placeholder="Arabic verse text" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-lg font-quran" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input data-batch-translit="${i}" type="text" placeholder="Transliteration (optional)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            <input data-batch-meaning="${i}" type="text" placeholder="Meaning (optional)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    // =========================================================================
+    // EVENT HANDLERS
+    // =========================================================================
+    $('login-tab-student').onclick = () => {
+      $('login-student-form').classList.remove('hidden');
+      $('login-admin-form').classList.add('hidden');
+      $('login-tab-student').className = 'py-2.5 rounded-xl text-sm font-bold bg-emerald-deep text-white shadow-sm transition';
+      $('login-tab-admin').className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 transition';
+      $('login-admin-error').classList.add('hidden');
+    };
+
+    $('login-tab-admin').onclick = () => {
+      $('login-admin-form').classList.remove('hidden');
+      $('login-student-form').classList.add('hidden');
+      $('login-tab-admin').className = 'py-2.5 rounded-xl text-sm font-bold bg-gold-warm text-white shadow-sm transition';
+      $('login-tab-student').className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 transition';
+    };
+
+    $('login-student-btn').onclick = () => {
+      activeStudentId = $('login-student-select').value || (db.students[0] && db.students[0].student_id) || 'STU-001';
+      const stu = db.students.find((s) => s.student_id === activeStudentId);
+      sessionRole = 'student';
+      $('login-screen').classList.add('hidden');
+      $('app-shell').classList.remove('hidden');
+      $('student-view').classList.remove('hidden');
+      $('ustad-view').classList.add('hidden');
+      $('active-user-label').textContent = `Student: ${stu ? stu.name : 'Student'}`;
+      renderAll();
+    };
+
+    $('login-admin-btn').onclick = async () => {
+      const pw = $('login-admin-pass').value.trim();
+      if (!pw) {
+        $('login-admin-error').textContent = 'Please enter the admin password.';
+        $('login-admin-error').classList.remove('hidden');
+        return;
+      }
+      $('login-admin-btn').disabled = true;
+      $('login-admin-error').classList.add('hidden');
+      try {
+        const res = await postToSheet({ action: 'verifyAdmin', password: pw });
+        if (res.ok) {
+          adminPassword = pw;
+          sessionRole = 'admin';
+          $('login-screen').classList.add('hidden');
+          $('app-shell').classList.remove('hidden');
+          $('student-view').classList.add('hidden');
+          $('ustad-view').classList.remove('hidden');
+          $('active-user-label').textContent = 'Admin (Ustad)';
+          if (!activeResId && db.responses.length) activeResId = db.responses[0].response_id;
+          renderAll();
+        } else {
+          $('login-admin-error').textContent = res.error || 'Incorrect password.';
+          $('login-admin-error').classList.remove('hidden');
+        }
+      } catch (e) {
+        $('login-admin-error').textContent = 'Could not verify password. Check internet connection.';
+        $('login-admin-error').classList.remove('hidden');
+      }
+      $('login-admin-btn').disabled = false;
+    };
+
+    $('logout-btn').onclick = () => {
+      stopAudio();
+      sessionRole = null;
+      adminPassword = '';
+      $('login-admin-pass').value = '';
+      $('app-shell').classList.add('hidden');
+      $('login-screen').classList.remove('hidden');
+    };
+
+    $('sync-btn').onclick = syncFromSheet;
+
+    $('toggle-all-ayats-btn').onclick = () => {
+      stopAudio();
+      readAllMode = !readAllMode;
+      $('confirm-upload-bar').classList.add('hidden');
+      renderStudentView();
+    };
+
+    $('prev-verse-btn').onclick = () => {
+      if (activeAyatIdx > 0) {
+        stopAudio();
+        readAllMode = false;
+        activeAyatIdx--;
+        $('confirm-upload-bar').classList.add('hidden');
+        renderStudentView();
+      }
+    };
+
+    $('next-verse-btn').onclick = () => {
+      const group = getActiveGroup();
+      const maxIdx = group ? group.ayats.length - 1 : 0;
+      if (activeAyatIdx < maxIdx) {
+        stopAudio();
+        readAllMode = false;
+        activeAyatIdx++;
+        $('confirm-upload-bar').classList.add('hidden');
+        renderStudentView();
+      }
+    };
+
+    $('listen-qari-btn').onclick = () => {
+      if (qariQueueActive || activeAudio) {
+        stopAudio();
+        return;
+      }
+      const group = getActiveGroup();
+      const groupAyats = group ? group.ayats : db.ayats;
+      if (readAllMode && groupAyats.length) {
+        playQariBatch(groupAyats, group ? group.batch_name : '');
+      } else {
+        const ayat = groupAyats[activeAyatIdx] || groupAyats[0];
+        if (ayat) {
+          playQariBatch([ayat], group ? group.batch_name : ayat.surah_name);
+        }
+      }
+    };
+
     $('record-btn').onclick = async () => {
       if (isRecording) {
         isRecording = false;
         clearInterval(recTimer);
         $('recording-panel').classList.add('hidden');
-        $('record-btn').textContent = '🎙 Record Voice';
+        $('record-btn').textContent = '🎙 Record My Voice';
         $('record-btn').classList.remove('bg-red-600', 'pulse-record');
         $('record-btn').classList.add('bg-emerald-deep');
-        mediaRecorder.stop();
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
         return;
       }
       try {
+        stopAudio();
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         isRecording = true;
         recChunks = [];
         currentDuration = 0;
+        $('rec-timer').textContent = '00:00';
+        $('confirm-upload-bar').classList.add('hidden');
         $('recording-panel').classList.remove('hidden');
-        $('record-btn').textContent = '■ Stop';
+        $('record-btn').textContent = '■ Stop Recording';
         $('record-btn').classList.remove('bg-emerald-deep');
         $('record-btn').classList.add('bg-red-600', 'pulse-record');
         mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size) recChunks.push(e.data); };
         mediaRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
+          stream.getTracks().forEach((t) => t.stop());
           const blob = new Blob(recChunks, { type: 'audio/webm' });
+          if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
           currentAudioUrl = URL.createObjectURL(blob);
+          $('student-preview-audio').src = currentAudioUrl;
           const reader = new FileReader();
           reader.onloadend = () => {
             currentAudioBase64 = (reader.result || '').split(',')[1] || null;
             $('submit-btn').disabled = false;
-            toast('Recording ready! Click Upload to Drive & Submit.');
+            $('confirm-upload-bar').classList.remove('hidden');
+            toast('Play your voice below, then confirm to upload!');
           };
           reader.readAsDataURL(blob);
         };
@@ -532,20 +1533,40 @@
           $('rec-timer').textContent = `00:${String(currentDuration).padStart(2, '0')}`;
         }, 1000);
       } catch (e) {
-        toast('Microphone access denied.');
+        toast('Microphone access denied. Please allow mic permission.');
       }
     };
 
-    $('listen-qari-btn').onclick = () => {
-      const a = db.ayats[activeAyatIdx];
-      if (a) playAudio(`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.global_ayah}.mp3`, a.arabic);
+    $('rerecord-btn').onclick = () => {
+      stopAudio();
+      $('confirm-upload-bar').classList.add('hidden');
+      currentAudioBase64 = null;
+      $('record-btn').click();
     };
 
     $('submit-btn').onclick = async () => {
-      const ayat = db.ayats[activeAyatIdx];
-      const stu = db.students.find(s => s.student_id === $('student-select').value) || { student_id: 'STU-000', name: 'Student' };
+      const stu = db.students.find((s) => s.student_id === activeStudentId) || { student_id: 'STU-000', name: 'Student' };
+      const group = getActiveGroup();
+      const groupAyats = group ? group.ayats : [];
+      if (!groupAyats.length) return;
+      const isAll = readAllMode;
+      const firstAyat = groupAyats[0];
+      const lastAyat = groupAyats[groupAyats.length - 1];
+      const ayat = isAll
+        ? {
+            ayat_id: `BATCH:${group.batch_name}`,
+            surah_number: group.surah_number,
+            surah_name: group.batch_name,
+            ayah: `${firstAyat.ayah}-${lastAyat.ayah}`,
+            global_ayah: firstAyat.global_ayah,
+            arabic: groupAyats.map((a) => a.arabic).join(' '),
+          }
+        : groupAyats[activeAyatIdx];
+      if (!ayat) return;
       $('submit-btn').disabled = true;
+      stopAudio();
       toast('Uploading audio to Google Drive...');
+
       const payload = {
         action: 'submitResponse',
         studentId: stu.student_id,
@@ -558,117 +1579,383 @@
         arabic: ayat.arabic,
         durationSec: currentDuration,
         audioBase64: currentAudioBase64,
-        wordMarks: ayat.arabic.split(/\s+/).map(() => 'good'),
-        metadata: { userAgent: navigator.userAgent.slice(0, 80) },
+        mimeType: 'audio/webm',
+        wordMarks: (ayat.arabic || '').split(/\s+/).filter(Boolean).map(() => 'good'),
       };
-      const res = await postToSheet(payload);
-      if (res.ok) {
-        db.responses.unshift({
-          response_id: res.responseId || `RES-${Date.now()}`,
-          student_id: stu.student_id,
-          student_name: stu.name,
-          ayat_id: ayat.ayat_id,
-          surah_number: ayat.surah_number,
-          surah_name: ayat.surah_name,
-          ayah: ayat.ayah,
-          global_ayah: ayat.global_ayah,
-          arabic: ayat.arabic,
-          audio_file_link: res.audioFileLink || currentAudioUrl || '',
-          duration_sec: currentDuration,
-          status: 'pending',
-          stars: 0,
-          word_marks_json: JSON.stringify(payload.wordMarks),
-          ustad_note: '',
-        });
-        currentAudioBase64 = null;
-        renderAll();
-        toast('Submitted! Audio link saved to Responses Sheet.');
-      } else {
-        toast('Upload error: ' + (res.error || 'Unknown'));
+
+      try {
+        const res = await postToSheet(payload);
+        if (res.ok) {
+          db.responses.unshift({
+            response_id: res.responseId || `RES-${Date.now()}`,
+            student_id: stu.student_id,
+            student_name: stu.name,
+            ayat_id: ayat.ayat_id,
+            surah_number: ayat.surah_number,
+            surah_name: ayat.surah_name,
+            ayah: ayat.ayah,
+            global_ayah: ayat.global_ayah,
+            arabic: ayat.arabic,
+            audio_file_id: res.audioFileId || '',
+            audio_file_link: res.audioFileLink || '',
+            duration_sec: currentDuration,
+            status: 'pending',
+            stars: 0,
+            word_marks_json: JSON.stringify(payload.wordMarks),
+            ustad_note: '',
+          });
+          currentAudioBase64 = null;
+          $('confirm-upload-bar').classList.add('hidden');
+          renderStudentView();
+          toast('Submitted! Audio saved to Google Drive.');
+        } else {
+          $('submit-btn').disabled = false;
+          toast(res.error || 'Upload failed.');
+        }
+      } catch (e) {
+        $('submit-btn').disabled = false;
+        toast('Could not reach Google Sheet. Try again.');
       }
     };
 
-    $('desk-play-btn').onclick = () => {
-      const sub = db.responses.find(r => r.response_id === activeResId);
-      if (sub) playAudio(sub.audio_file_link, sub.arabic);
+    $('admin-tab-review').onclick = () => {
+      $('admin-review-section').classList.remove('hidden');
+      $('admin-reports-section').classList.add('hidden');
+      $('admin-manage-section').classList.add('hidden');
+      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
+      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
     };
 
-    $('desk-save-btn').onclick = async () => {
-      const sub = db.responses.find(r => r.response_id === activeResId);
-      if (!sub) return;
-      sub.ustad_note = $('desk-note').value.trim();
-      sub.status = 'reviewed';
-      sub.stars = Number(sub.stars) || 3;
-      const res = await postToSheet({
-        action: 'saveReview',
-        responseId: sub.response_id,
-        stars: sub.stars,
-        ustadNote: sub.ustad_note,
-        wordMarks: parseMarks(sub.word_marks_json, sub.arabic),
-        reviewedBy: 'Ustad',
+    $('admin-tab-reports').onclick = () => {
+      $('admin-reports-section').classList.remove('hidden');
+      $('admin-review-section').classList.add('hidden');
+      $('admin-manage-section').classList.add('hidden');
+      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
+      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      renderAdminReports();
+    };
+
+    $('admin-tab-manage').onclick = () => {
+      $('admin-manage-section').classList.remove('hidden');
+      $('admin-review-section').classList.add('hidden');
+      $('admin-reports-section').classList.add('hidden');
+      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
+      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+    };
+
+    $('copy-all-reports-btn').onclick = () => {
+      const lines = ['Little Qari – Student Valuation Report', '----------------------------------------'];
+      db.students.forEach((stu) => {
+        const st = computeStudentStats(stu);
+        lines.push(`${stu.name} (${stu.grade || 'Grade 2'}): ${st.gradeLabel} | Accuracy: ${st.reviewedCount ? st.accuracyPct + '%' : 'N/A'} | Avg Stars: ${st.reviewedCount ? st.avgStars.toFixed(1) : 'N/A'} | Reviewed: ${st.reviewedCount}/${st.totalSubs}`);
       });
-      if (res.ok) {
-        renderAll();
-        toast('Ustad review saved to Responses Sheet!');
-      } else toast('Save error: ' + res.error);
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('Student valuation report copied!');
+      } catch (e) {
+        toast('Could not copy report.');
+      }
+      document.body.removeChild(ta);
     };
 
-    $('add-ayat-btn').onclick = async () => {
-      const sNum = $('new-surah-num').value;
-      const sName = $('new-surah-name').value.trim();
-      const aNum = $('new-ayah-num').value;
-      const gNum = $('new-global-num').value;
-      const ar = $('new-arabic').value.trim();
-      if (!sNum || !sName || !aNum || !ar) { toast('Fill Surah #, Name, Ayah #, and Arabic text.'); return; }
-      const payload = {
-        action: 'addAyat',
-        surahNumber: sNum,
-        surahName: sName,
-        ayah: aNum,
-        globalAyah: gNum || 1,
-        arabic: ar,
-        translit: $('new-translit').value.trim(),
-        meaning: $('new-meaning').value.trim(),
+    $('desk-play-qari-btn').onclick = () => {
+      const sub = db.responses.find((r) => r.response_id === activeResId);
+      if (sub) playQari(sub.global_ayah, sub.arabic);
+    };
+
+    $('ustad-search-input').oninput = (e) => {
+      ustadSearchQuery = e.target.value || '';
+      renderUstadView();
+    };
+
+    function setUstadFilter(status) {
+      ustadStatusFilter = status;
+      const map = {
+        all: 'ustad-filter-all',
+        pending: 'ustad-filter-pending',
+        reviewed: 'ustad-filter-reviewed',
       };
-      const res = await postToSheet(payload);
-      if (res.ok) {
-        db.ayats.push({ ayat_id: `${sNum}:${aNum}`, surah_number: Number(sNum), surah_name: sName, ayah: Number(aNum), global_ayah: Number(gNum || 1), arabic: ar, translit: payload.translit, meaning: payload.meaning, difficulty: 'Easy' });
-        renderAll();
-        toast('New Ayat saved to DB!');
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = $(id);
+        if (!btn) return;
+        btn.className = key === status
+          ? 'py-1 rounded-lg text-[11px] font-bold bg-emerald-deep text-white transition'
+          : 'py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-emerald-deep transition';
+      });
+      renderUstadView();
+    }
+
+    $('ustad-filter-all').onclick = () => setUstadFilter('all');
+    $('ustad-filter-pending').onclick = () => setUstadFilter('pending');
+    $('ustad-filter-reviewed').onclick = () => setUstadFilter('reviewed');
+
+    $('desk-save-review-btn').onclick = async () => {
+      const sub = db.responses.find((r) => r.response_id === activeResId);
+      if (!sub) return;
+      sub.ustad_note = $('desk-note-input').value.trim();
+      try {
+        const res = await postToSheet({
+          action: 'saveReview',
+          adminPassword,
+          responseId: sub.response_id,
+          stars: Number(sub.stars) || 3,
+          ustadNote: sub.ustad_note,
+          wordMarks: parseMarks(sub.word_marks_json, sub.arabic),
+          reviewedBy: 'Ustad',
+        });
+        if (res.ok) {
+          sub.status = 'reviewed';
+          renderUstadView();
+          toast('Review saved to Google Sheet!');
+        } else {
+          toast(res.error || 'Could not save review.');
+        }
+      } catch (e) {
+        toast('Could not save review. Check connection.');
       }
     };
 
-    // UI Controls
-    $('mode-student-btn').onclick = () => {
-      $('student-view').classList.remove('hidden'); $('ustad-view').classList.add('hidden');
-      $('mode-student-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-deep text-white shadow-sm';
-      $('mode-ustad-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600';
+    $('add-ayats-batch-btn').onclick = async () => {
+      const batchName = $('batch-name-input').value.trim();
+      const targetClass = $('batch-target-class').value.trim() || 'Grade 2';
+      const sNum = Number($('batch-surah-num').value);
+      const sName = $('batch-surah-name').value.trim();
+      if (!sNum || !sName) {
+        toast('Please enter Surah # and Surah Name first.');
+        return;
+      }
+      const finalBatch = batchName || sName;
+      const batch = [];
+      for (let i = 1; i <= 5; i++) {
+        const aNum = Number(document.querySelector(`[data-batch-ayah="${i}"]`).value);
+        const gNum = Number(document.querySelector(`[data-batch-global="${i}"]`).value) || 1;
+        const ar = document.querySelector(`[data-batch-arabic="${i}"]`).value.trim();
+        const translit = document.querySelector(`[data-batch-translit="${i}"]`).value.trim();
+        const meaning = document.querySelector(`[data-batch-meaning="${i}"]`).value.trim();
+        if (aNum && ar) {
+          batch.push({ surahNumber: sNum, surahName: sName, ayah: aNum, globalAyah: gNum, arabic: ar, translit, meaning, batchName: finalBatch, targetClass });
+        }
+      }
+      if (!batch.length) {
+        toast('Fill in at least 1 Ayat (Ayah # and Arabic text).');
+        return;
+      }
+      $('add-ayats-batch-btn').disabled = true;
+      try {
+        const res = await postToSheet({ action: 'addAyatsBatch', adminPassword, batchName: finalBatch, targetClass, ayats: batch });
+        if (res.ok) {
+          batch.forEach((b) => {
+            db.ayats.push({
+              ayat_id: `${b.surahNumber}:${b.ayah}`,
+              surah_number: b.surahNumber,
+              surah_name: b.surahName,
+              ayah: b.ayah,
+              global_ayah: b.globalAyah,
+              arabic: b.arabic,
+              translit: b.translit,
+              meaning: b.meaning,
+              batch_name: finalBatch,
+              target_class: targetClass,
+            });
+          });
+          renderBatchAyatRows();
+          toast(`Saved ${res.count || batch.length} ayat(s) to batch "${finalBatch}"!`);
+        } else {
+          toast(res.error || 'Could not save ayats.');
+        }
+      } catch (e) {
+        toast('Network error while saving ayats.');
+      }
+      $('add-ayats-batch-btn').disabled = false;
     };
-    $('mode-ustad-btn').onclick = () => {
-      $('student-view').classList.add('hidden'); $('ustad-view').classList.remove('hidden');
-      $('mode-ustad-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-deep text-white shadow-sm';
-      $('mode-student-btn').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600';
-      if (!activeResId && db.responses.length) activeResId = db.responses[0].response_id;
-      renderUstad();
-    };
-    $('open-settings-btn').onclick = () => { $('api-url-input').value = apiUrl; $('settings-modal').classList.remove('hidden'); };
-    $('close-settings-btn').onclick = () => $('settings-modal').classList.add('hidden');
-    $('save-api-btn').onclick = () => {
-      apiUrl = $('api-url-input').value.trim();
-      localStorage.setItem(API_STORAGE_KEY, apiUrl);
-      $('settings-modal').classList.add('hidden');
-      syncFromSheet();
-    };
-    $('clear-api-btn').onclick = () => {
-      apiUrl = '';
-      localStorage.removeItem(API_STORAGE_KEY);
-      $('api-url-input').value = '';
-      $('settings-modal').classList.add('hidden');
-      syncFromSheet();
-    };
-    $('sync-btn').onclick = syncFromSheet;
-    $('student-select').onchange = renderAll;
 
+    // Gemini AI Ayat Generator
+    try {
+      const savedKey = localStorage.getItem('little_qari_gemini_key');
+      if (savedKey) $('gemini-api-key').value = savedKey;
+    } catch (e) {}
+
+    $('gemini-generate-btn').onclick = async () => {
+      const apiKey = $('gemini-api-key').value.trim();
+      const prompt = $('gemini-prompt').value.trim();
+      if (!apiKey) {
+        toast('Please paste your Gemini API key first.');
+        return;
+      }
+      if (!prompt) {
+        toast('Enter a prompt (e.g. Surah Al-Kawthar ayats 1 to 3).');
+        return;
+      }
+      try { localStorage.setItem('little_qari_gemini_key', apiKey); } catch (e) {}
+
+      $('gemini-generate-btn').disabled = true;
+      $('gemini-generate-btn').textContent = '✨ Generating...';
+      try {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const payload = {
+          contents: [{
+            parts: [{
+              text: `Return accurate Quran ayats matching this request: "${prompt}". Each item must have: surahNumber (integer), surahName (string), ayah (integer), globalAyah (integer 1-6236), arabic (exact Uthmani Arabic with tashkeel), translit (string), meaning (short child-friendly English meaning).`,
+            }],
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  surahNumber: { type: 'INTEGER' },
+                  surahName: { type: 'STRING' },
+                  ayah: { type: 'INTEGER' },
+                  globalAyah: { type: 'INTEGER' },
+                  arabic: { type: 'STRING' },
+                  translit: { type: 'STRING' },
+                  meaning: { type: 'STRING' },
+                },
+                required: ['surahNumber', 'surahName', 'ayah', 'arabic'],
+              },
+            },
+          },
+        };
+        const resp = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          throw new Error((data.error && data.error.message) || `HTTP ${resp.status}`);
+        }
+        const rawText = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]')
+          .replace(/```json\s*/gi, '')
+          .replace(/```/g, '')
+          .trim();
+        let parsed = JSON.parse(rawText);
+        if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.ayats)) {
+          parsed = parsed.ayats;
+        }
+        if (!Array.isArray(parsed) || !parsed.length) {
+          toast('Gemini did not return any ayats. Try a clearer prompt.');
+        } else {
+          pendingGeminiAyats = parsed;
+          $('gemini-batch-name').value = `Day 1 - ${parsed[0].surahName || 'Assignment'}`;
+          const list = $('gemini-preview-list');
+          list.innerHTML = '';
+          parsed.forEach((a) => {
+            const div = document.createElement('div');
+            div.className = 'rounded-xl bg-white border border-slate-200 p-2.5 space-y-1';
+            div.innerHTML = `
+              <div class="flex items-center justify-between text-[11px] font-bold text-emerald-deep">
+                <span>${a.surahName} ${a.surahNumber}:${a.ayah}</span>
+                <span class="text-slate-400">Global #${a.globalAyah || '?'}</span>
+              </div>
+              <p dir="rtl" class="font-quran text-xl text-slate-900">${a.arabic}</p>
+              <p class="text-[11px] text-slate-600">${a.meaning || ''}</p>
+            `;
+            list.appendChild(div);
+          });
+          $('gemini-preview-box').classList.remove('hidden');
+          toast(`Generated ${parsed.length} ayat(s)! Review and approve below.`);
+        }
+      } catch (e) {
+        toast(`Gemini error: ${e.message || 'Check your API key and internet.'}`);
+      }
+      $('gemini-generate-btn').disabled = false;
+      $('gemini-generate-btn').textContent = '✨ Generate Ayats with Gemini';
+    };
+
+    $('gemini-clear-btn').onclick = () => {
+      pendingGeminiAyats = [];
+      $('gemini-preview-box').classList.add('hidden');
+    };
+
+    $('gemini-approve-save-btn').onclick = async () => {
+      if (!pendingGeminiAyats.length) return;
+      const batchName = $('gemini-batch-name').value.trim();
+      const targetClass = $('gemini-target-class').value.trim() || 'Grade 2';
+      if (!batchName) {
+        toast('Please enter a Batch Name (e.g. Day 5 - Al-Kawthar).');
+        return;
+      }
+      $('gemini-approve-save-btn').disabled = true;
+      try {
+        const res = await postToSheet({
+          action: 'addAyatsBatch',
+          adminPassword,
+          batchName,
+          targetClass,
+          ayats: pendingGeminiAyats,
+        });
+        if (res.ok) {
+          pendingGeminiAyats.forEach((b) => {
+            db.ayats.push({
+              ayat_id: `${b.surahNumber}:${b.ayah}`,
+              surah_number: b.surahNumber,
+              surah_name: b.surahName,
+              ayah: b.ayah,
+              global_ayah: b.globalAyah,
+              arabic: b.arabic,
+              translit: b.translit || '',
+              meaning: b.meaning || '',
+              batch_name: batchName,
+              target_class: targetClass,
+            });
+          });
+          pendingGeminiAyats = [];
+          $('gemini-preview-box').classList.add('hidden');
+          toast(`Approved & saved batch "${batchName}" for ${targetClass}!`);
+        } else {
+          toast(res.error || 'Could not save batch to Sheet.');
+        }
+      } catch (e) {
+        toast('Network error while saving batch.');
+      }
+      $('gemini-approve-save-btn').disabled = false;
+    };
+
+    $('add-student-btn').onclick = async () => {
+      const name = $('new-stu-name').value.trim();
+      if (!name) {
+        toast('Please enter the student name.');
+        return;
+      }
+      const payload = {
+        action: 'addStudent',
+        adminPassword,
+        name,
+        grade: $('new-stu-grade').value.trim() || 'Grade 2',
+        section: $('new-stu-section').value.trim() || 'A',
+      };
+      try {
+        const res = await postToSheet(payload);
+        if (res.ok) {
+          db.students.push({
+            student_id: res.studentId || `STU-${Date.now().toString().slice(-4)}`,
+            name,
+            grade: payload.grade,
+          });
+          $('new-stu-name').value = '';
+          populateStudentLogin();
+          toast('Student added to Google Sheet!');
+        } else {
+          toast(res.error || 'Could not add student.');
+        }
+      } catch (e) {
+        toast('Network error while adding student.');
+      }
+    };
+
+    // Initialize
+    renderBatchAyatRows();
+    populateStudentLogin();
     syncFromSheet();
   </script>
 </body>
