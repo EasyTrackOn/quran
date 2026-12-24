@@ -117,6 +117,15 @@
       <!-- Student Login Form -->
       <div id="login-student-form" class="space-y-4">
         <div class="space-y-1.5">
+          <label for="login-student-class" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+            Choose Your Class
+          </label>
+          <select
+            id="login-student-class"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 text-sm font-bold text-emerald-deep bg-white focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+          ></select>
+        </div>
+        <div class="space-y-1.5">
           <label for="login-student-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
             Choose Your Name
           </label>
@@ -373,13 +382,19 @@
                 <h3 class="text-base sm:text-lg font-extrabold text-emerald-deep">📊 Student-Based Report &amp; Valuation</h3>
                 <p class="text-xs text-slate-500">Overall accuracy, star rating valuation, and reviewed progress per student</p>
               </div>
-              <button
-                id="copy-all-reports-btn"
-                type="button"
-                class="px-3.5 py-2 rounded-xl bg-emerald-soft border border-emerald-deep/20 text-emerald-deep text-xs font-bold hover:bg-emerald-deep/10 transition"
-              >
-                📋 Copy Summary
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <select
+                  id="admin-reports-class-filter"
+                  class="px-3 py-2 rounded-xl border border-slate-200 bg-cream/60 text-xs font-bold text-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+                ></select>
+                <button
+                  id="copy-all-reports-btn"
+                  type="button"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-soft border border-emerald-deep/20 text-emerald-deep text-xs font-bold hover:bg-emerald-deep/10 transition"
+                >
+                  📋 Copy Summary
+                </button>
+              </div>
             </div>
             <div id="admin-reports-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- Populated by JS -->
@@ -393,6 +408,10 @@
           <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-deep/10 space-y-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">Student Submissions</h3>
             <div class="space-y-2">
+              <select
+                id="ustad-class-filter"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-cream/60 text-xs font-bold text-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+              ></select>
               <input
                 id="ustad-search-input"
                 type="text"
@@ -655,6 +674,9 @@
     let activeResId = null;
     let ustadSearchQuery = '';
     let ustadStatusFilter = 'all'; // 'all' | 'pending' | 'reviewed'
+    let ustadClassFilter = 'All';
+    let reportClassFilter = 'All';
+    let loginClassFilter = 'All';
     let pendingGeminiAyats = [];
     let isRecording = false;
     let recTimer = null;
@@ -780,16 +802,70 @@
       return m ? m[1] : '';
     }
 
+    function getUniqueClasses() {
+      const set = new Set();
+      db.students.forEach((s) => {
+        const g = String(s.grade || '').trim();
+        if (g) set.add(g);
+      });
+      db.ayats.forEach((a) => {
+        const c = String(a.target_class || '').trim();
+        if (c && c.toLowerCase() !== 'all') set.add(c);
+      });
+      return Array.from(set).sort();
+    }
+
+    function populateClassFilters() {
+      const classes = getUniqueClasses();
+      const configs = [
+        { id: 'login-student-class', value: loginClassFilter },
+        { id: 'ustad-class-filter', value: ustadClassFilter },
+        { id: 'admin-reports-class-filter', value: reportClassFilter },
+      ];
+      configs.forEach(({ id, value }) => {
+        const sel = $(id);
+        if (!sel) return;
+        sel.innerHTML = '';
+        const allOpt = document.createElement('option');
+        allOpt.value = 'All';
+        allOpt.textContent = 'All Classes';
+        sel.appendChild(allOpt);
+        classes.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          sel.appendChild(opt);
+        });
+        sel.value = classes.includes(value) || value === 'All' ? value : 'All';
+      });
+    }
+
     function populateStudentLogin() {
+      populateClassFilters();
       const sel = $('login-student-select');
       if (!sel) return;
       sel.innerHTML = '';
-      db.students.forEach((s) => {
+      const filtered = db.students.filter(
+        (s) => loginClassFilter === 'All' || String(s.grade || 'Grade 2').trim().toLowerCase() === loginClassFilter.toLowerCase()
+      );
+      if (!filtered.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No students in this class';
+        sel.appendChild(opt);
+        return;
+      }
+      filtered.forEach((s) => {
         const opt = document.createElement('option');
         opt.value = s.student_id;
         opt.textContent = `${s.name} (${s.grade || 'Grade 2'})`;
         sel.appendChild(opt);
       });
+    }
+
+    function getStudentClass(studentId) {
+      const stu = db.students.find((s) => s.student_id === studentId);
+      return String((stu && stu.grade) || '').trim();
     }
 
     function renderAll() {
@@ -1051,6 +1127,10 @@
       const q = (ustadSearchQuery || '').trim().toLowerCase();
       const filteredResponses = db.responses.filter((sub) => {
         if (ustadStatusFilter !== 'all' && sub.status !== ustadStatusFilter) return false;
+        if (ustadClassFilter !== 'All') {
+          const stuClass = getStudentClass(sub.student_id).toLowerCase();
+          if (stuClass !== ustadClassFilter.toLowerCase()) return false;
+        }
         if (!q) return true;
         const hay = `${sub.student_name || ''} ${sub.surah_name || ''} ${sub.surah_number || ''} ${sub.ayah || ''} ${sub.ayat_id || ''}`.toLowerCase();
         return hay.includes(q);
@@ -1221,7 +1301,16 @@
       if (!grid) return;
       grid.innerHTML = '';
 
-      db.students.forEach((stu) => {
+      const filteredStudents = db.students.filter(
+        (stu) => reportClassFilter === 'All' || String(stu.grade || 'Grade 2').trim().toLowerCase() === reportClassFilter.toLowerCase()
+      );
+
+      if (!filteredStudents.length) {
+        grid.innerHTML = `<p class="text-sm text-slate-400 text-center py-6 col-span-full">No students found in "${reportClassFilter}".</p>`;
+        return;
+      }
+
+      filteredStudents.forEach((stu) => {
         const st = computeStudentStats(stu);
         const subs = db.responses.filter((r) => r.student_id === stu.student_id);
 
@@ -1383,6 +1472,11 @@
       $('login-student-form').classList.add('hidden');
       $('login-tab-admin').className = 'py-2.5 rounded-xl text-sm font-bold bg-gold-warm text-white shadow-sm transition';
       $('login-tab-student').className = 'py-2.5 rounded-xl text-sm font-bold text-slate-600 transition';
+    };
+
+    $('login-student-class').onchange = (e) => {
+      loginClassFilter = e.target.value || 'All';
+      populateStudentLogin();
     };
 
     $('login-student-btn').onclick = () => {
@@ -1646,11 +1740,14 @@
     };
 
     $('copy-all-reports-btn').onclick = () => {
-      const lines = ['Little Qari – Student Valuation Report', '----------------------------------------'];
-      db.students.forEach((stu) => {
-        const st = computeStudentStats(stu);
-        lines.push(`${stu.name} (${stu.grade || 'Grade 2'}): ${st.gradeLabel} | Accuracy: ${st.reviewedCount ? st.accuracyPct + '%' : 'N/A'} | Avg Stars: ${st.reviewedCount ? st.avgStars.toFixed(1) : 'N/A'} | Reviewed: ${st.reviewedCount}/${st.totalSubs}`);
-      });
+      const title = reportClassFilter === 'All' ? 'All Classes' : reportClassFilter;
+      const lines = [`Little Qari – Student Valuation Report (${title})`, '----------------------------------------'];
+      db.students
+        .filter((stu) => reportClassFilter === 'All' || String(stu.grade || 'Grade 2').trim().toLowerCase() === reportClassFilter.toLowerCase())
+        .forEach((stu) => {
+          const st = computeStudentStats(stu);
+          lines.push(`${stu.name} (${stu.grade || 'Grade 2'}): ${st.gradeLabel} | Accuracy: ${st.reviewedCount ? st.accuracyPct + '%' : 'N/A'} | Avg Stars: ${st.reviewedCount ? st.avgStars.toFixed(1) : 'N/A'} | Reviewed: ${st.reviewedCount}/${st.totalSubs}`);
+        });
       const ta = document.createElement('textarea');
       ta.value = lines.join('\n');
       document.body.appendChild(ta);
@@ -1672,6 +1769,16 @@
     $('ustad-search-input').oninput = (e) => {
       ustadSearchQuery = e.target.value || '';
       renderUstadView();
+    };
+
+    $('ustad-class-filter').onchange = (e) => {
+      ustadClassFilter = e.target.value || 'All';
+      renderUstadView();
+    };
+
+    $('admin-reports-class-filter').onchange = (e) => {
+      reportClassFilter = e.target.value || 'All';
+      renderAdminReports();
     };
 
     function setUstadFilter(status) {
