@@ -1580,15 +1580,31 @@
       $('gemini-generate-btn').disabled = true;
       $('gemini-generate-btn').textContent = '✨ Generating...';
       try {
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
         const payload = {
           contents: [{
             parts: [{
-              text: `Return ONLY a JSON array of accurate Quran ayats matching this request: "${prompt}". Each object must have: surahNumber (integer), surahName (string), ayah (integer), globalAyah (integer 1-6236), arabic (exact Uthmani Arabic with tashkeel), translit (string), meaning (short child-friendly English meaning).`,
+              text: `Return accurate Quran ayats matching this request: "${prompt}". Each item must have: surahNumber (integer), surahName (string), ayah (integer), globalAyah (integer 1-6236), arabic (exact Uthmani Arabic with tashkeel), translit (string), meaning (short child-friendly English meaning).`,
             }],
           }],
           generationConfig: {
             responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  surahNumber: { type: 'INTEGER' },
+                  surahName: { type: 'STRING' },
+                  ayah: { type: 'INTEGER' },
+                  globalAyah: { type: 'INTEGER' },
+                  arabic: { type: 'STRING' },
+                  translit: { type: 'STRING' },
+                  meaning: { type: 'STRING' },
+                },
+                required: ['surahNumber', 'surahName', 'ayah', 'arabic'],
+              },
+            },
           },
         };
         const resp = await fetch(apiUrl, {
@@ -1597,8 +1613,17 @@
           body: JSON.stringify(payload),
         });
         const data = await resp.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const parsed = JSON.parse(rawText);
+        if (!resp.ok || data.error) {
+          throw new Error((data.error && data.error.message) || `HTTP ${resp.status}`);
+        }
+        const rawText = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]')
+          .replace(/```json\s*/gi, '')
+          .replace(/```/g, '')
+          .trim();
+        let parsed = JSON.parse(rawText);
+        if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.ayats)) {
+          parsed = parsed.ayats;
+        }
         if (!Array.isArray(parsed) || !parsed.length) {
           toast('Gemini did not return any ayats. Try a clearer prompt.');
         } else {
@@ -1623,7 +1648,7 @@
           toast(`Generated ${parsed.length} ayat(s)! Review and approve below.`);
         }
       } catch (e) {
-        toast('Gemini request failed. Check your API key and internet.');
+        toast(`Gemini error: ${e.message || 'Check your API key and internet.'}`);
       }
       $('gemini-generate-btn').disabled = false;
       $('gemini-generate-btn').textContent = '✨ Generate Ayats with Gemini';
