@@ -1059,16 +1059,11 @@
         $('verse-surah-name').textContent = `${group.batch_name}`;
         $('arabic-display').innerHTML = groupAyats
           .map(
-            (a, idx) => `
-              <div class="${idx > 0 ? 'border-t-2 border-emerald-deep/20 pt-5 mt-5' : ''} leading-[2.6]">
-                <span>${a.arabic}</span>
-                <span class="text-gold-warm text-xl sm:text-2xl font-sans font-bold mr-1">﴿${a.ayah}﴾</span>
-              </div>
-            `
+            (a) => `<span>${a.arabic}</span> <span class="text-gold-warm text-xl sm:text-2xl font-sans font-bold mx-1">﴿${a.ayah}﴾</span>`
           )
-          .join('');
-        $('translit-display').textContent = groupAyats.map((a) => `${a.ayah}. ${a.translit || ''}`).filter((t) => t.length > 3).join(' • ');
-        $('meaning-display').textContent = `Read all ${groupAyats.length} ayat(s) of "${group.batch_name}" together in one voice, then confirm your upload.`;
+          .join(' ');
+        $('translit-display').textContent = '';
+        $('meaning-display').textContent = '';
         $('prev-verse-btn').disabled = true;
         $('next-verse-btn').disabled = true;
       } else {
@@ -1077,8 +1072,8 @@
           $('verse-badge').textContent = `${group.batch_name} • ${ayat.surah_number}:${ayat.ayah}`;
           $('verse-surah-name').textContent = ayat.surah_name;
           $('arabic-display').textContent = ayat.arabic;
-          $('translit-display').textContent = ayat.translit || '';
-          $('meaning-display').textContent = ayat.meaning ? `"${ayat.meaning}"` : '';
+          $('translit-display').textContent = '';
+          $('meaning-display').textContent = '';
           $('prev-verse-btn').disabled = activeAyatIdx <= 0;
           $('next-verse-btn').disabled = activeAyatIdx >= groupAyats.length - 1;
         }
