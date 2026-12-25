@@ -59,7 +59,14 @@
 
     .arabic-big {
       font-family: 'KFGQPC Uthmanic Script HAFS', 'Amiri Quran', 'Scheherazade New', serif;
-      line-height: 2.3;
+      line-height: 2.55;
+      word-spacing: 0.08em;
+    }
+
+    .font-quran {
+      font-family: 'KFGQPC Uthmanic Script HAFS', 'Amiri Quran', 'Scheherazade New', serif;
+      line-height: 2.2;
+      word-spacing: 0.06em;
     }
 
     .pulse-record {
@@ -288,7 +295,7 @@
             <div
               id="arabic-display"
               dir="rtl"
-              class="arabic-big text-3xl sm:text-5xl text-slate-900 px-2"
+              class="arabic-big text-2xl sm:text-4xl text-slate-900 px-2"
             ></div>
             <p id="translit-display" class="text-base sm:text-lg font-semibold text-emerald-deep/85 italic"></p>
             <p id="meaning-display" class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto"></p>
@@ -343,7 +350,7 @@
                 type="button"
                 class="w-full py-3 rounded-2xl bg-gold-warm text-white font-bold text-sm shadow-md hover:opacity-95 disabled:opacity-50 transition"
               >
-                ✅ Confirm &amp; Upload to Drive
+                ✅ Send to Ustad
               </button>
             </div>
           </div>
@@ -1051,8 +1058,15 @@
         $('verse-badge').textContent = `${group.completed ? '✅ Completed' : '⏳ Pending'} • ${groupAyats.length} Ayat(s)`;
         $('verse-surah-name').textContent = `${group.batch_name}`;
         $('arabic-display').innerHTML = groupAyats
-          .map((a) => `<span class="inline-block mx-1">${a.arabic} <span class="text-gold-warm text-xl sm:text-2xl font-sans font-bold">﴿${a.ayah}﴾</span></span>`)
-          .join(' ');
+          .map(
+            (a, idx) => `
+              <div class="${idx > 0 ? 'border-t-2 border-emerald-deep/20 pt-5 mt-5' : ''} leading-[2.6]">
+                <span>${a.arabic}</span>
+                <span class="text-gold-warm text-xl sm:text-2xl font-sans font-bold mr-1">﴿${a.ayah}﴾</span>
+              </div>
+            `
+          )
+          .join('');
         $('translit-display').textContent = groupAyats.map((a) => `${a.ayah}. ${a.translit || ''}`).filter((t) => t.length > 3).join(' • ');
         $('meaning-display').textContent = `Read all ${groupAyats.length} ayat(s) of "${group.batch_name}" together in one voice, then confirm your upload.`;
         $('prev-verse-btn').disabled = true;
@@ -1575,7 +1589,12 @@
       } else {
         const ayat = groupAyats[activeAyatIdx] || groupAyats[0];
         if (ayat) {
-          playQariBatch([ayat], group ? group.batch_name : ayat.surah_name);
+          const isFirstAyah = activeAyatIdx === 0 || Number(ayat.ayah) === 1 || Number(ayat.global_ayah) === 1;
+          if (isFirstAyah) {
+            playQariBatch([ayat], group ? group.batch_name : ayat.surah_name);
+          } else {
+            playQari(ayat.global_ayah, ayat.arabic);
+          }
         }
       }
     };
@@ -1658,7 +1677,7 @@
       if (!ayat) return;
       $('submit-btn').disabled = true;
       stopAudio();
-      toast('Uploading audio to Google Drive...');
+      toast('Sending your voice to Ustad...');
 
       const payload = {
         action: 'submitResponse',
@@ -1700,10 +1719,10 @@
           currentAudioBase64 = null;
           $('confirm-upload-bar').classList.add('hidden');
           renderStudentView();
-          toast('Submitted! Audio saved to Google Drive.');
+          toast('Sent to Ustad! MashaAllah.');
         } else {
           $('submit-btn').disabled = false;
-          toast(res.error || 'Upload failed.');
+          toast(res.error || 'Could not send to Ustad.');
         }
       } catch (e) {
         $('submit-btn').disabled = false;
@@ -1957,13 +1976,13 @@
           list.innerHTML = '';
           parsed.forEach((a) => {
             const div = document.createElement('div');
-            div.className = 'rounded-xl bg-white border border-slate-200 p-2.5 space-y-1';
+            div.className = 'rounded-xl bg-white border border-slate-200 p-3 space-y-1.5';
             div.innerHTML = `
               <div class="flex items-center justify-between text-[11px] font-bold text-emerald-deep">
                 <span>${a.surahName} ${a.surahNumber}:${a.ayah}</span>
                 <span class="text-slate-400">Global #${a.globalAyah || '?'}</span>
               </div>
-              <p dir="rtl" class="font-quran text-xl text-slate-900">${a.arabic}</p>
+              <p dir="rtl" class="font-quran text-2xl text-slate-900 leading-[2.4]">${a.arabic}</p>
               <p class="text-[11px] text-slate-600">${a.meaning || ''}</p>
             `;
             list.appendChild(div);
