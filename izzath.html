@@ -1,6 +1,5 @@
 
 <!DOCTYPE html>
-
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
@@ -208,58 +207,38 @@
   <!-- =================================================================== -->
   <div id="app-shell" class="hidden flex-1 flex flex-col">
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-emerald-deep/10 shadow-sm">
-      <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-emerald-deep text-gold-warm flex items-center justify-center text-2xl shadow-sm border-2 border-gold-warm/40">
+      <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-2xl bg-emerald-deep text-gold-warm flex items-center justify-center text-xl shadow-sm border-2 border-gold-warm/40">
             🌙
           </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-extrabold text-emerald-deep leading-tight flex items-center gap-2">
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold text-emerald-deep leading-tight flex items-center gap-1.5">
               Little Qari
-              <span id="db-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+              <span id="db-status-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
                 Connecting...
               </span>
             </h1>
-            <p id="active-user-label" class="text-[11px] text-slate-500 font-semibold"></p>
+            <p id="active-user-label" class="text-[11px] text-slate-500 font-semibold truncate"></p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <!-- Font Size A- / A+ Control -->
-          <div class="inline-flex items-center gap-0.5 bg-emerald-soft rounded-xl p-0.5 border border-emerald-deep/15">
-            <button
-              id="font-dec-btn"
-              type="button"
-              title="Smaller Arabic text"
-              class="px-2 py-1 rounded-lg hover:bg-emerald-deep/10 text-emerald-deep text-xs font-extrabold disabled:opacity-40 transition"
-            >
-              A-
-            </button>
-            <span id="font-size-label" class="text-[10px] font-bold text-emerald-deep px-1">85%</span>
-            <button
-              id="font-inc-btn"
-              type="button"
-              title="Larger Arabic text"
-              class="px-2 py-1 rounded-lg hover:bg-emerald-deep/10 text-emerald-deep text-xs font-extrabold disabled:opacity-40 transition"
-            >
-              A+
-            </button>
-          </div>
-
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             id="sync-btn"
             type="button"
-            class="px-3 py-2 rounded-xl bg-emerald-soft hover:bg-emerald-deep/15 text-emerald-deep text-xs font-bold transition disabled:opacity-60"
+            class="px-3 py-1.5 rounded-xl bg-emerald-soft hover:bg-emerald-deep/15 text-emerald-deep text-xs font-bold transition disabled:opacity-60 whitespace-nowrap"
           >
             ↻ Sync
           </button>
           <button
             id="logout-btn"
             type="button"
-            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition whitespace-nowrap"
           >
             Logout
           </button>
+        </div>
       </div>
     </header>
 
@@ -271,22 +250,19 @@
       <div id="student-view" class="space-y-5">
 
         <!-- Friendly Student Welcome & Stars -->
-        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-emerald-deep/10 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-sunsoft border border-gold-warm/40 flex items-center justify-center text-2xl">
-              🎒
+        <section class="bg-white rounded-3xl px-3 sm:px-4 py-3 shadow-sm border-2 border-emerald-deep/10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-sunsoft border border-gold-warm/40 flex items-center justify-center text-lg sm:tex```html              🎒
             </div>
-            <div>
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Assalamu Alaikum!</span>
-              <span id="student-name-display" class="text-base sm:text-lg font-extrabold text-emerald-deep">Student</span>
+            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0 min-w-0 leading-tight">
+              <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 whitespace-nowrap">Assalamu Alaikum!</span>
+              <span id="student-name-display" class="text-sm sm:text-base font-extrabold text-emerald-deep whitespace-nowrap">Student</span>
             </div>
           </div>
-          <div class="flex items-center gap-2 bg-sunsoft/90 px-4 py-2 rounded-2xl border border-gold-warm/40">
-            <span class="text-2xl">⭐</span>
-            <div>
-              <span class="block text-[10px] font-bold uppercase text-amber-800">My Stars</span>
-              <span id="student-stars-total" class="text-lg font-extrabold text-amber-900">0</span>
-            </div>
+          <div class="flex items-center gap-1 bg-sunsoft/90 px-2.5 sm:px-3 py-1.5 rounded-xl border border-gold-warm/40 shrink-0 whitespace-nowrap">
+            <span class="text-base sm:text-lg">⭐</span>
+            <span class="text-[10px] font-bold uppercase text-amber-800">My Stars</span>
+            <span id="student-stars-total" class="text-sm sm:text-base font-extrabold text-amber-900">0</span>
           </div>
         </section>
 
@@ -297,22 +273,6 @@
               <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Your Class Assignments (Pending First)</p>
               <p id="student-class-hint" class="text-[11px] text-emerald-deep font-semibold"></p>
             </div>
-            <div class="flex items-center gap-2">
-              <button
-                id="toggle-meaning-btn"
-                type="button"
-                class="px-3 py-1 rounded-full text-xs font-bold border-2 border-emerald-deep/25 bg-white text-emerald-deep hover:bg-emerald-soft transition"
-              >
-                💡 Show Meaning
-              </button>
-              <button
-                id="toggle-all-ayats-btn"
-                type="button"
-                class="px-3 py-1 rounded-full text-xs font-bold border-2 border-emerald-deep/25 bg-white text-emerald-deep hover:bg-emerald-soft transition"
-              >
-                📖 Read Full Batch
-              </button>
-            </div>
           </div>
           <div id="student-ayat-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
             <!-- Populated by JS -->
@@ -321,47 +281,86 @@
 
         <!-- Main Big Verse Card -->
         <section class="bg-white rounded-3xl shadow-md border-2 border-emerald-deep/15 overflow-hidden">
-          <div class="bg-emerald-deep text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b-4 border-gold-warm/70">
-            <div>
-              <span id="verse-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-gold-soft text-xs font-bold">
+          <div class="bg-emerald-deep text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b-4 border-gold-warm/70">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="verse-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-gold-soft text-[11px] font-bold whitespace-nowrap">
                 Surah 1:1
               </span>
-              <span id="verse-surah-name" class="ml-2 text-sm sm:text-base font-bold">Al-Fatihah</span>
+              <span id="verse-surah-name" class="text-sm sm:text-base font-bold truncate">Al-Fatihah</span>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button
                 id="prev-verse-btn"
                 type="button"
-                class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold disabled:opacity-40"
+                class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold disabled:opacity-40 transition"
               >
                 ← Back
               </button>
               <button
                 id="next-verse-btn"
                 type="button"
-                class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold disabled:opacity-40"
+                class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold disabled:opacity-40 transition"
               >
                 Next →
+              </button>
+              <button
+                id="toggle-meaning-btn"
+                type="button"
+                class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition"
+              >
+                💡 Meaning
+              </button>
+              <button
+                id="toggle-all-ayats-btn"
+                type="button"
+                class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition"
+              >
+                📖 Single
               </button>
             </div>
           </div>
 
-          <!-- Main Kid Buttons (Top, Single Line) -->
-          <div class="bg-mintsoft/60 border-b-2 border-emerald-deep/10 px-3 py-2.5 flex items-center justify-center gap-2">
-            <button
-              id="listen-qari-btn"
-              type="button"
-              class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-white border-2 border-emerald-deep/25 text-emerald-deep font-bold text-sm shadow-sm hover:bg-emerald-soft active:scale-95 transition whitespace-nowrap"
-            >
-              🔊 Listen
-            </button>
-            <button
-              id="record-btn"
-              type="button"
-              class="flex-1 sm:flex-none px-4 py-2.5 rounded-2xl bg-emerald-deep text-white font-bold text-sm shadow-md hover:bg-emerald-light active:scale-95 transition whitespace-nowrap"
-            >
-              🎙 Record
-            </button>
+          <!-- Main Kid Buttons + Font Size (Top of Ayat Section, Single Line) -->
+          <div class="bg-mintsoft/60 border-b-2 border-emerald-deep/10 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button
+                id="listen-qari-btn"
+                type="button"
+                title="Listen to Qari"
+                aria-label="Listen to Qari"
+                class="px-3.5 py-2 rounded-2xl bg-white border-2 border-emerald-deep/25 text-emerald-deep font-bold text-base shadow-sm hover:bg-emerald-soft active:scale-95 transition whitespace-nowrap"
+              >
+                🔊
+              </button>
+              <button
+                id="record-btn"
+                type="button"
+                class="px-4 py-2 rounded-2xl bg-emerald-deep text-white font-bold text-sm shadow-md hover:bg-emerald-light active:scale-95 transition whitespace-nowrap"
+              >
+                🎙 Record
+              </button>
+            </div>
+
+            <!-- Font Size A- / A+ Control -->
+            <div class="inline-flex items-center gap-0.5 bg-white rounded-xl p-0.5 border border-emerald-deep/20 shrink-0">
+              <button
+                id="font-dec-btn"
+                type="button"
+                title="Smaller Arabic text"
+                class="px-2 py-1 rounded-lg hover:bg-emerald-soft text-emerald-deep text-xs font-extrabold disabled:opacity-40 transition"
+              >
+                A-
+              </button>
+              <span id="font-size-label" class="text-[10px] font-bold text-emerald-deep px-1">85%</span>
+              <button
+                id="font-inc-btn"
+                type="button"
+                title="Larger Arabic text"
+                class="px-2 py-1 rounded-lg hover:bg-emerald-soft text-emerald-deep text-xs font-extrabold disabled:opacity-40 transition"
+              >
+                A+
+              </button>
+            </div>
           </div>
 
           <!-- Recording Indicator -->
@@ -793,7 +792,7 @@
       if (prev && !prev.paused) prev.pause();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const qBtn = $('listen-qari-btn');
-      if (qBtn) qBtn.textContent = '🔊 Listen';
+      if (qBtn) qBtn.textContent = '🔊';
     }
 
     function clearAyahHighlight() {
@@ -870,7 +869,7 @@
         }
         advancing = false;
         const a = queue[idx];
-        if (qBtn) qBtn.textContent = `■ Stop (${idx + 1}/${queue.length})`;
+        if (qBtn) qBtn.textContent = `■`;
         highlightAyahByIndex(a._displayIdx, a.isBismi);
         const gNum = Number(a.global_ayah);
         if (!gNum || gNum < 1) {
@@ -1017,8 +1016,7 @@
           if (Array.isArray(data.students) && data.students.length) db.students = data.students;
           if (Array.isArray(data.responses)) db.responses = data.responses;
           if (pill) {
-            pill.textContent = 'Live DB';
-            pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800 border border-green-200';
+            pill.classList.add('hidden');
           }
           populateStudentLogin();
           renderAll();
@@ -1154,17 +1152,20 @@
 
       const toggleMeaningBtn = $('toggle-meaning-btn');
       if (toggleMeaningBtn) {
-        toggleMeaningBtn.textContent = showMeaning ? '💡 Hide Meaning' : '💡 Show Meaning';
+        toggleMeaningBtn.textContent = showMeaning ? '💡 Hide' : '💡 Meaning';
+        toggleMeaningBtn.className = showMeaning
+          ? 'px-2.5 py-1 rounded-xl bg-gold-warm text-white text-xs font-bold shadow-sm transition'
+          : 'px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition';
       }
 
       const toggleAllBtn = $('toggle-all-ayats-btn');
       if (toggleAllBtn) {
         toggleAllBtn.textContent = readAllMode
-          ? '📖 Single Ayah Mode'
-          : `📖 Read Full Batch (${group ? group.ayats.length : 0})`;
+          ? '📖 Single'
+          : `📖 Batch (${group ? group.ayats.length : 0})`;
         toggleAllBtn.className = readAllMode
-          ? 'px-3 py-1 rounded-full text-xs font-bold border-2 border-emerald-deep bg-emerald-deep text-white shadow-sm transition'
-          : 'px-3 py-1 rounded-full text-xs font-bold border-2 border-emerald-deep/25 bg-white text-emerald-deep hover:bg-emerald-soft transition';
+          ? 'px-2.5 py-1 rounded-xl bg-white text-emerald-deep text-xs font-bold shadow-sm transition'
+          : 'px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition';
       }
 
       const translitEl = $('translit-display');
