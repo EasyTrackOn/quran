@@ -252,7 +252,7 @@
         <!-- Friendly Student Welcome & Stars (Overflow-safe) -->
         <section class="bg-white rounded-3xl px-3 sm:px-4 py-3 shadow-sm border-2 border-emerald-deep/10 flex items-center justify-between gap-2 overflow-hidden">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div class="w-9 h-9 shrink-0 rounded-xl bg-sunsoft border border-gold-warm/40 flex items-center ```html-center text-lg sm:text-xl">
+            <div class="w-9 h-9 shrink-0 rounded-xl bg-sunsoft border border-gold-warm/40 flex items-center justify-center text-lg sm:text-xl">
               🎒
             </div>
             <div class="flex flex-col min-w-0 flex-1 leading-tight">
@@ -694,10 +694,9 @@
         duration_sec: 4,
         status: 'pending',
         stars: 0,
-        word_marks_json: JSON.stringify(['good', 'good', 'good', 'practice']),
-        ustad_note: '',
-      },
-    ];
+    const DEMO_STUDENTS = [];
+
+    const DEMO_RESPONSES = [];
 
     const $ = (id) => document.getElementById(id);
 
@@ -711,9 +710,10 @@
 
     let db = {
       ayats: DEMO_AYATS.slice(),
-      students: DEMO_STUDENTS.slice(),
-      responses: DEMO_RESPONSES.slice(),
+      students: [],
+      responses: [],
     };
+    let isLoadingData = true;
     let sessionRole = null;
     let activeStudentId = 'STU-001';
     let adminPassword = '';
@@ -818,8 +818,9 @@
       qariQueueActive = true;
       const qBtn = $('listen-qari-btn');
       const firstAyah = ayats[0];
+      const isDua = !Number(firstAyah.global_ayah) || Number(firstAyah.global_ayah) < 1;
       const firstIsBismi = Number(firstAyah.global_ayah) === 1 || (Number(firstAyah.surah_number) === 1 && Number(firstAyah.ayah) === 1);
-      const prependBismi = startOffset === 0 && !firstIsBismi;
+      const prependBismi = startOffset === 0 && !firstIsBismi && !isDua;
       const mappedAyats = ayats.map((a, i) => ({ ...a, _displayIdx: startOffset + i }));
       const queue = prependBismi
         ? [
@@ -967,8 +968,24 @@
     function populateStudentLogin() {
       populateClassFilters();
       const sel = $('login-student-select');
+      const loginBtn = $('login-student-btn');
       if (!sel) return;
       sel.innerHTML = '';
+      if (isLoadingData) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Loading students...';
+        sel.appendChild(opt);
+        if (loginBtn) {
+          loginBtn.disabled = true;
+          loginBtn.textContent = 'Loading...';
+        }
+        return;
+      }
+      if (loginBtn) {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Start Reading →';
+      }
       const filtered = db.students.filter(
         (s) => loginClassFilter === 'All' || String(s.grade || 'Grade 2').trim().toLowerCase() === loginClassFilter.toLowerCase()
       );
@@ -977,6 +994,7 @@
         opt.value = '';
         opt.textContent = 'No students in this class';
         sel.appendChild(opt);
+        if (loginBtn) loginBtn.disabled = true;
         return;
       }
       filtered.forEach((s) => {
@@ -1004,6 +1022,8 @@
     async function syncFromSheet() {
       const pill = $('db-status-pill');
       const syncBtn = $('sync-btn');
+      isLoadingData = true;
+      populateStudentLogin();
       if (syncBtn) {
         syncBtn.disabled = true;
         syncBtn.textContent = '↻ Syncing...';
@@ -1017,24 +1037,23 @@
         const data = await res.json();
         if (data && data.ok) {
           if (Array.isArray(data.ayats) && data.ayats.length) db.ayats = data.ayats;
-          if (Array.isArray(data.students) && data.students.length) db.students = data.students;
+          if (Array.isArray(data.students)) db.students = data.students;
           if (Array.isArray(data.responses)) db.responses = data.responses;
           if (pill) {
             pill.classList.add('hidden');
           }
-          populateStudentLogin();
-          renderAll();
         } else {
           throw new Error((data && data.error) || 'Invalid response');
         }
       } catch (e) {
         if (pill) {
-          pill.textContent = 'Demo Mode';
+          pill.textContent = 'Offline / Retry';
           pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-300';
         }
+      } finally {
+        isLoadingData = false;
         populateStudentLogin();
         renderAll();
-      } finally {
         if (syncBtn) {
           syncBtn.disabled = false;
           syncBtn.textContent = '↻ Sync';
