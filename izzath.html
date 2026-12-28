@@ -975,12 +975,18 @@
         if (loginBtn) loginBtn.disabled = true;
         return;
       }
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Select student...';
+      placeholder.selected = true;
+      sel.appendChild(placeholder);
       filtered.forEach((s) => {
         const opt = document.createElement('option');
         opt.value = s.student_id;
         opt.textContent = `${s.name} (${s.grade || 'Grade 2'})`;
         sel.appendChild(opt);
       });
+      if (loginBtn) loginBtn.disabled = true;
     }
 
     function getStudentClass(studentId) {
@@ -1553,8 +1559,18 @@
       populateStudentLogin();
     };
 
+    $('login-student-select').onchange = (e) => {
+      const loginBtn = $('login-student-btn');
+      if (loginBtn) loginBtn.disabled = !e.target.value;
+    };
+
     $('login-student-btn').onclick = () => {
-      activeStudentId = $('login-student-select').value || (db.students[0] && db.students[0].student_id) || 'STU-001';
+      const selectedId = $('login-student-select').value;
+      if (!selectedId) {
+        toast('Please select a student first.');
+        return;
+      }
+      activeStudentId = selectedId;
       try { localStorage.setItem('little_qari_student_id', activeStudentId); } catch (e) {}
       const stu = db.students.find((s) => s.student_id === activeStudentId);
       sessionRole = 'student';
