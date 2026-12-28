@@ -428,7 +428,10 @@
 
         <!-- Admin Tabs -->
         <div class="flex flex-wrap items-center gap-2">
-          <button id="admin-tab-review" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm">
+          <button id="admin-tab-dashboard" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm">
+            📈 Dashboard
+          </button>
+          <button id="admin-tab-review" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40">
             📋 Review Responses
           </button>
           <button id="admin-tab-reports" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40">
@@ -437,6 +440,69 @@
           <button id="admin-tab-manage" type="button" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40">
             ➕ Add Ayats / Student
           </button>
+        </div>
+
+        <!-- Admin Batch Dashboard Section -->
+        <div id="admin-dashboard-section" class="space-y-4">
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-emerald-deep/10 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-emerald-deep">📈 Batch Progress Dashboard</h3>
+                <p class="text-xs text-slate-500">Select a batch &amp; class to see Completed, Pending, Reviewed &amp; Review-Pending status</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select
+                  id="dash-class-filter"
+                  class="px-3 py-2 rounded-xl border border-slate-200 bg-cream/60 text-xs font-bold text-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+                ></select>
+                <select
+                  id="dash-batch-filter"
+                  class="px-3 py-2 rounded-xl border border-slate-200 bg-cream/60 text-xs font-bold text-emerald-deep focus:outline-none focus:ring-2 focus:ring-emerald-deep/30"
+                ></select>
+              </div>
+            </div>
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-center">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Students</span>
+                <span id="dash-stat-total" class="text-2xl font-extrabold text-slate-800">0</span>
+              </div>
+              <div class="rounded-2xl bg-emerald-soft/70 border border-emerald-deep/20 p-3 text-center">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-deep">Submitted</span>
+                <span id="dash-stat-submitted" class="text-2xl font-extrabold text-emerald-deep">0</span>
+              </div>
+              <div class="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-red-700">Not Submitted</span>
+                <span id="dash-stat-missing" class="text-2xl font-extrabold text-red-700">0</span>
+              </div>
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 text-center">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-800">Review Pending</span>
+                <span id="dash-stat-pending-review" class="text-2xl font-extrabold text-amber-800">0</span>
+              </div>
+              <div class="rounded-2xl bg-green-50 border border-green-200 p-3 text-center col-span-2 sm:col-span-1">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-green-800">Reviewed</span>
+                <span id="dash-stat-reviewed" class="text-2xl font-extrabold text-green-800">0</span>
+              </div>
+            </div>
+
+            <!-- Per-Student Batch Status List -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-emerald-soft/60 text-emerald-deep uppercase text-[10px] font-extrabold tracking-wider">
+                  <tr>
+                    <th class="px-3 py-2.5">Student</th>
+                    <th class="px-3 py-2.5">Class</th>
+                    <th class="px-3 py-2.5">Status</th>
+                    <th class="px-3 py-2.5">Submitted Time</th>
+                    <th class="px-3 py-2.5">Stars</th>
+                    <th class="px-3 py-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         <!-- Student Reports & Valuation Section -->
@@ -466,7 +532,7 @@
         </div>
 
         <!-- Review Section -->
-        <div id="admin-review-section" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div id="admin-review-section" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-emerald-deep/10 space-y-3">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">Student Submissions</h3>
             <div class="space-y-2">
@@ -705,6 +771,8 @@
     let ustadClassFilter = 'All';
     let reportClassFilter = 'All';
     let loginClassFilter = 'All';
+    let dashClassFilter = 'All';
+    let dashBatchFilter = 'All';
     let pendingGeminiAyats = [];
     let isRecording = false;
     let recTimer = null;
@@ -912,11 +980,109 @@
       return m ? m[1] : '';
     }
 
+    function formatTimestamp(ts) {
+      if (!ts) return '—';
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return String(ts);
+      return d.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      });
+    }
+
+    // Google Sheets sometimes converts ayah ranges like "1-5" into a date (e.g. "2026-01-04T18:30:00.000Z").
+    function formatAyahRef(val) {
+      const s = String(val == null ? '' : val).trim();
+      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        const d = new Date(s);
+        if (!Number.isNaN(d.getTime())) {
+          const month = d.getMonth() + 1;
+          const day = d.getDate();
+          return `${month}-${day}`;
+        }
+      }
+      return s;
+    }
+
+    function getUniqueBatches() {
+      const set = new Set();
+      db.ayats.forEach((a) => {
+        const b = String(a.batch_name || a.surah_name || '').trim();
+        if (b) set.add(b);
+      });
+      return Array.from(set);
+    }
+
     function getUniqueClasses() {
       const set = new Set();
       db.students.forEach((s) => { const g = String(s.grade || '').trim(); if (g) set.add(g); });
       db.ayats.forEach((a) => { const c = String(a.target_class || '').trim(); if (c && c.toLowerCase() !== 'all') set.add(c); });
       return Array.from(set).sort();
+    }
+
+    function getStudentClass(studentId) {
+      const stu = db.students.find((s) => s.student_id === studentId);
+      return String((stu && stu.grade) || 'Grade 2').trim();
+    }
+
+    function getStudentName(sub) {
+      const rawName = sub && sub.student_name ? String(sub.student_name).trim() : '';
+      const stu = db.students.find((s) => String(s.student_id) === String(sub && sub.student_id));
+      if (stu && stu.name) return stu.name;
+      if (rawName && rawName.toLowerCase() !== 'student') return rawName;
+      return (sub && sub.student_id && sub.student_id !== 'STU-000') ? sub.student_id : 'Unknown Student';
+    }
+
+    function populateStudentLogin() {
+      const sel = $('login-student-select');
+      const loginBtn = $('login-student-btn');
+      if (!sel) return;
+      populateClassFilters();
+      sel.innerHTML = '';
+
+      if (isLoadingData) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Loading students...';
+        sel.appendChild(opt);
+        sel.disabled = true;
+        if (loginBtn) loginBtn.disabled = true;
+        return;
+      }
+
+      const filtered = db.students.filter(
+        (s) => loginClassFilter === 'All' || String(s.grade || 'Grade 2').trim().toLowerCase() === loginClassFilter.toLowerCase()
+      );
+
+      if (!filtered.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = db.students.length ? 'No students in this class' : 'No students loaded (tap Sync)';
+        sel.appendChild(opt);
+        sel.disabled = true;
+        if (loginBtn) loginBtn.disabled = true;
+        return;
+      }
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Select student...';
+      sel.appendChild(placeholder);
+
+      filtered.forEach((stu) => {
+        const opt = document.createElement('option');
+        opt.value = stu.student_id;
+        opt.textContent = `${stu.name} (${stu.grade || 'Grade 2'})`;
+        sel.appendChild(opt);
+      });
+
+      sel.disabled = false;
+      sel.value = '';
+      if (loginBtn) loginBtn.disabled = true;
     }
 
     function populateClassFilters() {
@@ -925,6 +1091,7 @@
         { id: 'login-student-class', value: loginClassFilter },
         { id: 'ustad-class-filter', value: ustadClassFilter },
         { id: 'admin-reports-class-filter', value: reportClassFilter },
+        { id: 'dash-class-filter', value: dashClassFilter },
       ].forEach(({ id, value }) => {
         const sel = $(id);
         if (!sel) return;
@@ -941,65 +1108,25 @@
         });
         sel.value = classes.includes(value) || value === 'All' ? value : 'All';
       });
-    }
 
-    function populateStudentLogin() {
-      populateClassFilters();
-      const sel = $('login-student-select');
-      const loginBtn = $('login-student-btn');
-      if (!sel) return;
-      sel.innerHTML = '';
-      if (isLoadingData) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = 'Loading students...';
-        sel.appendChild(opt);
-        if (loginBtn) {
-          loginBtn.disabled = true;
-          loginBtn.textContent = 'Loading...';
+      const batchSel = $('dash-batch-filter');
+      if (batchSel) {
+        const batches = getUniqueBatches();
+        batchSel.innerHTML = '';
+        const allOpt = document.createElement('option');
+        allOpt.value = 'All';
+        allOpt.textContent = 'All Batches';
+        batchSel.appendChild(allOpt);
+        batches.forEach((b) => {
+          const opt = document.createElement('option');
+          opt.value = b;
+          opt.textContent = b;
+          batchSel.appendChild(opt);
+        });
+        if (dashBatchFilter === 'All' && batches.length) {
+          dashBatchFilter = batches[0];
         }
-        return;
-      }
-      if (loginBtn) {
-        loginBtn.disabled = false;
-        loginBtn.textContent = 'Start Reading →';
-      }
-      const filtered = db.students.filter(
-        (s) => loginClassFilter === 'All' || String(s.grade || 'Grade 2').trim().toLowerCase() === loginClassFilter.toLowerCase()
-      );
-      if (!filtered.length) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = 'No students in this class';
-        sel.appendChild(opt);
-        if (loginBtn) loginBtn.disabled = true;
-        return;
-      }
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = 'Select student...';
-      placeholder.selected = true;
-      sel.appendChild(placeholder);
-      filtered.forEach((s) => {
-        const opt = document.createElement('option');
-        opt.value = s.student_id;
-        opt.textContent = `${s.name} (${s.grade || 'Grade 2'})`;
-        sel.appendChild(opt);
-      });
-      if (loginBtn) loginBtn.disabled = true;
-    }
-
-    function getStudentClass(studentId) {
-      const stu = db.students.find((s) => s.student_id === studentId);
-      return String((stu && stu.grade) || '').trim();
-    }
-
-    function renderAll() {
-      if (sessionRole === 'student') {
-        renderStudentView();
-      } else if (sessionRole === 'admin') {
-        renderUstadView();
-        renderAdminReports();
+        batchSel.value = batches.includes(dashBatchFilter) ? dashBatchFilter : 'All';
       }
     }
 
@@ -1181,6 +1308,10 @@
       if (readAllMode && groupAyats.length) {
         $('verse-badge').textContent = `${group.completed ? '✅ Completed' : '⏳ Pending'} • ${groupAyats.length} Ayat(s)`;
         $('verse-surah-name').textContent = group.batch_name;
+        const recBtn = $('record-btn');
+        if (recBtn && !isRecording) {
+          recBtn.textContent = group.completed ? '🎙 Record Again' : '🎙 Record';
+        }
         $('arabic-display').innerHTML = groupAyats
           .map((a, i) => `<span data-ayah-idx="${i}" class="cursor-pointer" title="Tap to listen from this ayah">${esc(a.arabic)} <span class="text-gold-warm text-xl sm:text-2xl font-sans font-bold mx-1">﴿${esc(a.ayah)}﴾</span></span>`)
           .join(' ');
@@ -1190,99 +1321,114 @@
             playQariBatch(groupAyats.slice(startIdx), group.batch_name, startIdx);
           };
         });
-        translitEl.textContent = groupAyats.map((a) => a.translit).filter(Boolean).join(' • ');
-        meaningEl.textContent = groupAyats.map((a) => a.meaning).filter(Boolean).join(' ');
-        $('prev-verse-btn').disabled = true;
-        $('next-verse-btn').disabled = true;
-      } else {
-        const ayat = groupAyats[activeAyatIdx] || groupAyats[0];
-        if (ayat) {
-          $('verse-badge').textContent = `${group.batch_name} • ${ayat.surah_number}:${ayat.ayah}`;
-          $('verse-surah-name').textContent = ayat.surah_name;
-          $('arabic-display').innerHTML = `<span data-ayah-idx="0">${esc(ayat.arabic)}</span>`;
-          translitEl.textContent = ayat.translit || '';
-          meaningEl.textContent = ayat.meaning || '';
-          $('prev-verse-btn').disabled = activeAyatIdx <= 0;
-          $('next-verse-btn').disabled = activeAyatIdx >= groupAyats.length - 1;
-        }
       }
+    }
 
-      translitEl.classList.toggle('hidden', !showMeaning || !translitEl.textContent);
-      meaningEl.classList.toggle('hidden', !showMeaning || !meaningEl.textContent);
-
-      // Filter Ustad Review & recordings to match the currently selected assessment
-      const allMyRes = db.responses.filter((r) => r.student_id === stuId);
-      const myRes = group
-        ? allMyRes.filter(
-            (r) =>
-              String(r.ayat_id) === `BATCH:${group.batch_name}` ||
-              (String(r.surah_number) === String(group.surah_number) &&
-                (String(r.ayat_id).endsWith(':ALL') ||
-                  group.ayats.some((a) => String(a.ayat_id) === String(r.ayat_id))))
-          )
-        : allMyRes;
-
-      const reviewHeading = $('student-review-heading');
-      const reviewBadge = $('student-review-badge');
-      if (reviewHeading) {
-        reviewHeading.textContent = group
-          ? `Ustad Review: ${group.batch_name}`
-          : 'My Submitted Recordings & Stars';
+    function renderAll() {
+      if (sessionRole === 'student') {
+        renderStudentView();
+      } else if (sessionRole === 'admin') {
+        renderAdminDashboard();
+        renderUstadView();
+        renderAdminReports();
       }
-      if (reviewBadge) {
-        if (myRes.length) {
-          reviewBadge.textContent = `${myRes.length} submission(s)`;
-          reviewBadge.classList.remove('hidden');
+    }
+
+    function renderAdminDashboard() {
+      const tbody = $('dash-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const students = db.students.filter(
+        (s) => dashClassFilter === 'All' || String(s.grade || 'Grade 2').trim().toLowerCase() === dashClassFilter.toLowerCase()
+      );
+
+      let submittedCount = 0;
+      let missingCount = 0;
+      let pendingReviewCount = 0;
+      let reviewedCount = 0;
+
+      const selectedBatchAyats = dashBatchFilter === 'All'
+        ? db.ayats
+        : db.ayats.filter((a) => String(a.batch_name || a.surah_name || '').trim().toLowerCase() === String(dashBatchFilter).trim().toLowerCase());
+
+      students.forEach((stu) => {
+        const stuIdNorm = String(stu.student_id || '').trim().toLowerCase();
+        const stuNameNorm = String(stu.name || '').trim().toLowerCase();
+        const mySubs = db.responses.filter((r) => {
+          const rId = String(r.student_id || '').trim().toLowerCase();
+          const rName = String(r.student_name || '').trim().toLowerCase();
+          if (stuIdNorm && rId && rId === stuIdNorm) return true;
+          if (stuNameNorm && rName && rName === stuNameNorm) return true;
+          return false;
+        });
+        const batchNorm = String(dashBatchFilter || '').trim().toLowerCase();
+        const batchSubs = batchNorm === 'all'
+          ? mySubs
+          : mySubs.filter(
+              (r) =>
+                String(r.ayat_id || '').trim().toLowerCase() === `batch:${batchNorm}` ||
+                String(r.surah_name || '').trim().toLowerCase() === batchNorm ||
+                String(r.batch_name || '').trim().toLowerCase() === batchNorm ||
+                String(r.surah_name || '').trim().toLowerCase().includes(batchNorm) ||
+                selectedBatchAyats.some(
+                  (a) =>
+                    String(a.ayat_id || '').trim() === String(r.ayat_id || '').trim() ||
+                    (String(a.surah_number) === String(r.surah_number) && String(r.ayat_id).endsWith(':ALL'))
+                )
+            );
+
+        const latest = batchSubs[0] || null;
+        let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">Not Submitted</span>';
+        let timeText = '—';
+        let starsText = '—';
+        let actionHtml = '<span class="text-slate-300">—</span>';
+
+        if (!latest) {
+          missingCount++;
         } else {
-          reviewBadge.classList.add('hidden');
-        }
-      }
-
-      const list = $('student-responses-list');
-      if (!myRes.length) {
-        list.innerHTML = `<p class="text-center text-sm text-slate-400 py-5">No submission yet for <strong>${group ? esc(group.batch_name) : 'this assessment'}</strong>. Record above and tap <strong>Send to Ustad</strong>!</p>`;
-        return;
-      }
-
-      list.innerHTML = '';
-      myRes.forEach((r) => {
-        const isRev = r.status === 'reviewed';
-        const words = (r.arabic || '').split(/\s+/).filter(Boolean);
-        const marks = parseMarks(r.word_marks_json, r.arabic);
-        const flaggedCount = marks.filter((m) => m === 'practice' || m === 'missed').length;
-
-        let arabicHtml = `<p dir="rtl" class="font-quran text-2xl text-slate-900">${esc(r.arabic)}</p>`;
-        if (isRev && words.length) {
-          const chips = words.map((w, idx) => {
-            const m = marks[idx] || 'good';
-            if (m === 'practice') {
-              return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-amber-50 border border-amber-400 text-amber-900"><span class="font-quran text-xl leading-tight">${esc(w)}</span><span class="font-sans text-[9px] font-bold">~ Practice</span></span>`;
-            }
-            if (m === 'missed') {
-              return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-red-50 border border-red-400 text-red-900"><span class="font-quran text-xl leading-tight">${esc(w)}</span><span class="font-sans text-[9px] font-bold">✕ Missed</span></span>`;
-            }
-            return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-green-50/70 border border-green-200 text-green-900"><span class="font-quran text-xl leading-tight">${esc(w)}</span><span class="font-sans text-[9px] font-bold">✓</span></span>`;
-          }).join('');
-          arabicHtml = `<div dir="rtl" class="flex flex-wrap items-center gap-1.5 py-1">${chips}</div>`;
+          submittedCount++;
+          timeText = formatTimestamp(latest.timestamp || latest.created_at || latest.submitted_at);
+          if (latest.status === 'reviewed') {
+            reviewedCount++;
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800">✓ Reviewed</span>';
+            starsText = '⭐'.repeat(Number(latest.stars) || 0) || '—';
+          } else {
+            pendingReviewCount++;
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">⏳ Review Pending</span>';
+          }
+          actionHtml = `<button type="button" data-dash-open="${esc(latest.response_id)}" class="px-2.5 py-1 rounded-lg bg-emerald-soft border border-emerald-deep/20 text-emerald-deep text-[10px] font-bold hover:bg-emerald-deep/10 transition">Open →</button>`;
         }
 
-        const card = document.createElement('div');
-        card.className = 'rounded-2xl border border-slate-200 bg-cream/70 p-4 space-y-2';
-        card.innerHTML = `
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-deep text-white text-[11px] font-bold">
-              ${esc(r.surah_name)} ${esc(r.surah_number)}:${esc(r.ayah)}
-            </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isRev ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
-              ${isRev ? 'Reviewed' : 'Waiting for Ustad'}
-            </span>
-            ${isRev ? `<span class="text-sm">${'⭐'.repeat(Number(r.stars) || 0)}</span>` : ''}
-            ${isRev && flaggedCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">${flaggedCount} word(s) to practice</span>` : ''}
-          </div>
-          ${arabicHtml}
-          ${r.ustad_note ? `<p class="text-xs text-emerald-deep font-semibold bg-emerald-soft px-3 py-1.5 rounded-xl inline-block">Ustad Note: "${esc(r.ustad_note)}"</p>` : ''}
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-cream/60 transition';
+        tr.innerHTML = `
+          <td class="px-3 py-2.5 font-bold text-emerald-deep whitespace-nowrap">${esc(stu.name)}</td>
+          <td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">${esc(stu.grade || 'Grade 2')}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${statusBadge}</td>
+          <td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">${esc(timeText)}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${starsText}</td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">${actionHtml}</td>
         `;
-        list.appendChild(card);
+        tbody.appendChild(tr);
+      });
+
+      if (!students.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">${isLoadingData ? 'Loading students...' : 'No students found. Tap ↻ Sync to reload from Google Sheet.'}</td></tr>`;
+      }
+
+      $('dash-stat-total').textContent = students.length;
+      $('dash-stat-submitted').textContent = submittedCount;
+      $('dash-stat-missing').textContent = missingCount;
+      $('dash-stat-pending-review').textContent = pendingReviewCount;
+      $('dash-stat-reviewed').textContent = reviewedCount;
+
+      tbody.querySelectorAll('[data-dash-open]').forEach((btn) => {
+        btn.onclick = () => {
+          activeResId = btn.getAttribute('data-dash-open');
+          $('admin-tab-review').click();
+          renderUstadView();
+        };
       });
     }
 
@@ -1313,17 +1459,23 @@
 
       filteredResponses.forEach((sub) => {
         const active = sub.response_id === activeResId;
+        const displayName = getStudentName(sub);
+        const displayClass = getStudentClass(sub.student_id);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `w-full text-left p-3.5 rounded-2xl border-2 transition ${active ? 'border-emerald-deep bg-emerald-soft/70' : 'border-slate-200 bg-cream/60 hover:bg-white'}`;
         btn.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-sm text-emerald-deep">${esc(sub.student_name)}</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${sub.status === 'reviewed' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-extrabold text-sm text-emerald-deep leading-tight truncate">👤 ${esc(displayName)}</p>
+              <p class="text-[11px] font-semibold text-slate-500">${esc(displayClass)}</p>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${sub.status === 'reviewed' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
               ${sub.status === 'reviewed' ? '✓ Reviewed' : 'Pending'}
             </span>
           </div>
-          <p class="text-xs text-slate-600 mt-0.5">${esc(sub.surah_name)} ${esc(sub.surah_number)}:${esc(sub.ayah)}</p>
+          <p class="text-xs text-slate-600 mt-1">${esc(sub.surah_name)} ${esc(sub.surah_number)}:${esc(formatAyahRef(sub.ayah))}</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">🕒 ${esc(formatTimestamp(sub.timestamp || sub.created_at || sub.submitted_at))}</p>
         `;
         btn.onclick = () => {
           activeResId = sub.response_id;
@@ -1341,48 +1493,52 @@
 
       $('ustad-empty-desk').classList.add('hidden');
       $('ustad-marking-desk').classList.remove('hidden');
-      $('desk-student-name').textContent = activeSub.student_name;
-      $('desk-verse-ref').textContent = `Surah ${activeSub.surah_number}:${activeSub.ayah} • ${activeSub.surah_name}`;
-      $('desk-note-input').value = activeSub.ustad_note || '';
+      $('desk-student-name').textContent = `👤 ${getStudentName(activeSub)} (${getStudentClass(activeSub.student_id)})`;
+      $('desk-verse-ref').textContent = `Surah ${activeSub.surah_number}:${formatAyahRef(activeSub.ayah)} • ${activeSub.surah_name} • ${formatTimestamp(activeSub.timestamp || activeSub.created_at || activeSub.submitted_at)}`;
 
+      // Google Drive Audio Player
       const driveId = extractDriveFileId(activeSub);
-      const wrap = $('desk-drive-player-wrap');
-      const iframe = $('desk-drive-iframe');
-      const noAudio = $('desk-no-audio-note');
+      const driveWrap = $('desk-drive-player-wrap');
+      const driveIframe = $('desk-drive-iframe');
+      const noAudioNote = $('desk-no-audio-note');
       if (driveId) {
-        const previewUrl = `https://drive.google.com/file/d/${driveId}/preview`;
-        if (iframe.src !== previewUrl) iframe.src = previewUrl;
-        wrap.classList.remove('hidden');
-        noAudio.classList.add('hidden');
+        driveIframe.src = `https://drive.google.com/file/d/${driveId}/preview`;
+        driveWrap.classList.remove('hidden');
+        noAudioNote.classList.add('hidden');
       } else {
-        iframe.src = '';
-        wrap.classList.add('hidden');
-        noAudio.classList.remove('hidden');
+        driveIframe.src = '';
+        driveWrap.classList.add('hidden');
+        noAudioNote.classList.remove('hidden');
       }
 
-      const words = (activeSub.arabic || '').split(/\s+/).filter(Boolean);
-      const marks = parseMarks(activeSub.word_marks_json, activeSub.arabic);
+      // Tappable Word-Marking Chips
       const wordsWrap = $('desk-words-container');
       wordsWrap.innerHTML = '';
-      words.forEach((w, idx) => {
-        const m = marks[idx] || 'good';
+      const words = (activeSub.arabic || '').split(/\s+/).filter(Boolean);
+      const marks = parseMarks(activeSub.word_marks_json, activeSub.arabic);
+      const cycle = { good: 'practice', practice: 'missed', missed: 'good' };
+      const styles = {
+        good: 'bg-green-50 border-green-400 text-green-900',
+        practice: 'bg-amber-50 border-amber-400 text-amber-900',
+        missed: 'bg-red-50 border-red-400 text-red-900',
+      };
+      const labels = { good: '✓ Good', practice: '~ Practice', missed: '✕ Missed' };
+
+      words.forEach((word, i) => {
+        const m = marks[i] || 'good';
         const chip = document.createElement('button');
         chip.type = 'button';
-        let style = 'bg-green-50 border-green-300 text-green-900';
-        let tag = '✓';
-        if (m === 'practice') { style = 'bg-amber-50 border-amber-400 text-amber-900'; tag = '~'; }
-        else if (m === 'missed') { style = 'bg-red-50 border-red-400 text-red-900'; tag = '✕'; }
-        chip.className = `word-chip px-3 py-1.5 rounded-2xl border-2 flex flex-col items-center ${style}`;
-        chip.innerHTML = `<span>${esc(w)}</span><span class="font-sans text-[10px] font-extrabold mt-0.5">${tag}</span>`;
+        chip.className = `word-chip inline-flex flex-col items-center px-3 py-1.5 rounded-2xl border-2 ${styles[m]}`;
+        chip.innerHTML = `<span class="font-quran leading-tight">${esc(word)}</span><span class="font-sans text-[10px] font-bold">${labels[m]}</span>`;
         chip.onclick = () => {
-          const order = ['good', 'practice', 'missed'];
-          marks[idx] = order[(order.indexOf(marks[idx] || 'good') + 1) % order.length];
+          marks[i] = cycle[m] || 'good';
           activeSub.word_marks_json = JSON.stringify(marks);
           renderUstadView();
         };
         wordsWrap.appendChild(chip);
       });
 
+      $('desk-note-input').value = activeSub.ustad_note || '';
       const starsWrap = $('desk-stars-picker');
       starsWrap.innerHTML = '';
       for (let i = 1; i <= 5; i++) {
@@ -1394,6 +1550,62 @@
         starsWrap.appendChild(sb);
       }
     }
+
+    $('admin-tab-dashboard').onclick = () => {
+      $('admin-dashboard-section').classList.remove('hidden');
+      $('admin-review-section').classList.add('hidden');
+      $('admin-reports-section').classList.add('hidden');
+      $('admin-manage-section').classList.add('hidden');
+      $('admin-tab-dashboard').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
+      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      renderAdminDashboard();
+    };
+
+    $('admin-tab-review').onclick = () => {
+      $('admin-review-section').classList.remove('hidden');
+      $('admin-dashboard-section').classList.add('hidden');
+      $('admin-reports-section').classList.add('hidden');
+      $('admin-manage-section').classList.add('hidden');
+      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
+      $('admin-tab-dashboard').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+    };
+
+    $('admin-tab-reports').onclick = () => {
+      $('admin-reports-section').classList.remove('hidden');
+      $('admin-dashboard-section').classList.add('hidden');
+      $('admin-review-section').classList.add('hidden');
+      $('admin-manage-section').classList.add('hidden');
+      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
+      $('admin-tab-dashboard').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      renderAdminReports();
+    };
+
+    $('admin-tab-manage').onclick = () => {
+      $('admin-manage-section').classList.remove('hidden');
+      $('admin-dashboard-section').classList.add('hidden');
+      $('admin-review-section').classList.add('hidden');
+      $('admin-reports-section').classList.add('hidden');
+      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
+      $('admin-tab-dashboard').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
+    };
+
+    $('dash-class-filter').onchange = (e) => {
+      dashClassFilter = e.target.value || 'All';
+      renderAdminDashboard();
+    };
+
+    $('dash-batch-filter').onchange = (e) => {
+      dashBatchFilter = e.target.value || 'All';
+      renderAdminDashboard();
+    };
 
     function computeStudentStats(stu) {
       const subs = db.responses.filter((r) => r.student_id === stu.student_id);
@@ -1595,6 +1807,7 @@
         const res = await postToSheet({ action: 'verifyAdmin', password: pw });
         if (res.ok) {
           adminPassword = pw;
+          try { localStorage.setItem('little_qari_admin_pw', pw); } catch (e) {}
           sessionRole = 'admin';
           $('login-screen').classList.add('hidden');
           $('app-shell').classList.remove('hidden');
@@ -1618,7 +1831,10 @@
       stopAudio();
       sessionRole = null;
       adminPassword = '';
-      try { localStorage.removeItem('little_qari_student_id'); } catch (e) {}
+      try {
+        localStorage.removeItem('little_qari_student_id');
+        localStorage.removeItem('little_qari_admin_pw');
+      } catch (e) {}
       $('login-admin-pass').value = '';
       $('app-shell').classList.add('hidden');
       $('login-screen').classList.remove('hidden');
@@ -1821,34 +2037,6 @@
         $('submit-btn').disabled = false;
         toast('Could not reach Google Sheet. Try again.');
       }
-    };
-
-    $('admin-tab-review').onclick = () => {
-      $('admin-review-section').classList.remove('hidden');
-      $('admin-reports-section').classList.add('hidden');
-      $('admin-manage-section').classList.add('hidden');
-      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
-      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
-      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
-    };
-
-    $('admin-tab-reports').onclick = () => {
-      $('admin-reports-section').classList.remove('hidden');
-      $('admin-review-section').classList.add('hidden');
-      $('admin-manage-section').classList.add('hidden');
-      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
-      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
-      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
-      renderAdminReports();
-    };
-
-    $('admin-tab-manage').onclick = () => {
-      $('admin-manage-section').classList.remove('hidden');
-      $('admin-review-section').classList.add('hidden');
-      $('admin-reports-section').classList.add('hidden');
-      $('admin-tab-manage').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-emerald-deep text-white shadow-sm';
-      $('admin-tab-review').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
-      $('admin-tab-reports').className = 'px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border-2 border-slate-200 text-slate-700 hover:border-emerald-deep/40';
     };
 
     $('copy-all-reports-btn').onclick = () => {
@@ -2080,6 +2268,11 @@
     renderBatchAyatRows();
     populateStudentLogin();
     try {
+      const savedAdminPw = localStorage.getItem('little_qari_admin_pw');
+      if (savedAdminPw) {
+        adminPassword = savedAdminPw;
+        $('login-admin-pass').value = savedAdminPw;
+      }
       const savedStuId = localStorage.getItem('little_qari_student_id');
       if (savedStuId) {
         activeStudentId = savedStuId;
