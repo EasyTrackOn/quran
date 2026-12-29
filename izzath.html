@@ -252,7 +252,7 @@
         <!-- Friendly Student Welcome & Stars (Overflow-safe) -->
         <section class="bg-white rounded-3xl px-3 sm:px-4 py-3 shadow-sm border-2 border-emerald-deep/10 flex items-center justify-between gap-2 overflow-hidden">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div class="w-9 h-9 shrink-0 rounded-xl bg-sunsoft border border-gold-warm/40 flex items-center ```html-center text-lg sm:text-xl">
+            <div class="w-9 h-9 shrink-0 rounded-xl bg-sunsoft border border-gold-warm/40 flex items-center justify-center text-lg sm:text-xl">
               🎒
             </div>
             <div class="flex flex-col min-w-0 flex-1 leading-tight">
@@ -267,102 +267,132 @@
           </div>
         </section>
 
-        <!-- Verse Picker (Assessments First) -->
-        <section class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div>
-              <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Choose an Assessment (Pending First)</p>
-              <p id="student-class-hint" class="text-[11px] text-emerald-deep font-semibold"></p>
+        <!-- Student Dashboard View (First Screen: Pending & Completed) -->
+        <section id="student-dashboard-section" class="space-y-4">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-amber-50 border-2 border-amber-200 p-3 text-center">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-800">⏳ Pending</span>
+              <span id="stu-stat-pending" class="text-2xl font-extrabold text-amber-900">0</span>
+            </div>
+            <div class="rounded-2xl bg-green-50 border-2 border-green-200 p-3 text-center">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-green-800">✅ Completed</span>
+              <span id="stu-stat-completed" class="text-2xl font-extrabold text-green-900">0</span>
             </div>
           </div>
-          <div id="student-ayat-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
-            <!-- Populated by JS -->
+
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Your Assessments</p>
+              <p id="student-class-hint" class="text-[11px] text-emerald-deep font-semibold"></p>
+            </div>
+            <div id="student-ayat-pills" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
           </div>
         </section>
 
-        <!-- Main Big Verse Card -->
-        <section class="bg-white rounded-3xl shadow-md border-2 border-emerald-deep/15 overflow-hidden">
-          <div class="bg-emerald-deep text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b-4 border-gold-warm/70">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="verse-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-gold-soft text-[11px] font-bold whitespace-nowrap">
-                Surah 1:1
-              </span>
-              <span id="verse-surah-name" class="text-sm sm:text-base font-bold truncate">Al-Fatihah</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button
-                id="prev-verse-btn"
-                type="button"
-                class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold disabled:opacity-40 transition"
-              >
-                ← Back
-              </button>
-              <button
-                id="next-verse-btn"
-                type="button"
-                class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold disabled:opacity-40 transition"
-              >
-                Next →
-              </button>
-              <button
-                id="toggle-meaning-btn"
-                type="button"
-                class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition"
-              >
-                💡 Meaning
-              </button>
-              <button
-                id="toggle-all-ayats-btn"
-                type="button"
-                class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition"
-              >
-                📖 Single
-              </button>
-            </div>
-          </div>
+        <!-- Assessment Detail View (Shown after selecting an assessment) -->
+        <div id="student-detail-section" class="hidden space-y-4">
+          <button
+            id="student-back-dash-btn"
+            type="button"
+            class="px-3.5 py-2 rounded-2xl bg-white border-2 border-emerald-deep/20 text-emerald-deep text-xs font-bold hover:bg-emerald-soft transition"
+          >
+            ← Back to Dashboard
+          </button>
 
-          <!-- Main Kid Buttons + Font Size (Top of Ayat Section, Single Line) -->
-          <div class="bg-mintsoft/60 border-b-2 border-emerald-deep/10 px-3 py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <button
-                id="listen-qari-btn"
-                type="button"
-                title="Listen to Qari"
-                aria-label="Listen to Qari"
-                class="px-3.5 py-2 rounded-2xl bg-white border-2 border-emerald-deep/25 text-emerald-deep font-bold text-base shadow-sm hover:bg-emerald-soft active:scale-95 transition whitespace-nowrap"
-              >
-                🔊
-              </button>
-              <button
-                id="record-btn"
-                type="button"
-                class="px-4 py-2 rounded-2xl bg-emerald-deep text-white font-bold text-sm shadow-md hover:bg-emerald-light active:scale-95 transition whitespace-nowrap"
-              >
-                🎙 Record
-              </button>
-            </div>
+          <!-- Wrapper uses flex-col so we can reorder Ustad Review above Ayat when attended -->
+          <div id="student-detail-layout" class="flex flex-col gap-4">
+            <!-- Student History / Feedback (Scoped to Selected Assessment) -->
+            <section id="student-review-section" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-emerald-deep/10 space-y-3 order-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="student-review-heading" class="text-sm sm:text-base font-extrabold text-emerald-deep">Ustad Review for Selected Assessment</h2>
+                <span id="student-review-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-soft text-emerald-deep"></span>
+              </div>
+              <div id="student-responses-list" class="space-y-2.5"></div>
+            </section>
 
-            <!-- Font Size A- / A+ Control -->
-            <div class="inline-flex items-center gap-0.5 bg-white rounded-xl p-0.5 border border-emerald-deep/20 shrink-0">
-              <button
-                id="font-dec-btn"
-                type="button"
-                title="Smaller Arabic text"
-                class="px-2 py-1 rounded-lg hover:bg-emerald-soft text-emerald-deep text-xs font-extrabold disabled:opacity-40 transition"
-              >
-                A-
-              </button>
-              <span id="font-size-label" class="text-[10px] font-bold text-emerald-deep px-1">85%</span>
-              <button
-                id="font-inc-btn"
-                type="button"
-                title="Larger Arabic text"
-                class="px-2 py-1 rounded-lg hover:bg-emerald-soft text-emerald-deep text-xs font-extrabold disabled:opacity-40 transition"
-              >
-                A+
-              </button>
-            </div>
-          </div>
+            <!-- Main Big Verse Card -->
+            <section id="student-ayat-card" class="bg-white rounded-3xl shadow-md border-2 border-emerald-deep/15 overflow-hidden order-1">
+              <div class="bg-emerald-deep text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b-4 border-gold-warm/70">
+                <div class="min-w-0">
+                  <span id="verse-badge" class="inline-block px-2 py-0.5 rounded-full bg-gold-warm text-emerald-deep text-[10px] font-extrabold uppercase tracking-wider">Surah</span>
+                  <h2 id="verse-surah-name" class="text-base sm:text-lg font-extrabold truncate">Assignment</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button
+                    id="prev-verse-btn"
+                    type="button"
+                    class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition"
+                  >
+                    ← Prev
+                  </button>
+                  <button
+                    id="next-verse-btn"
+                    type="button"
+                    class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition"
+                  >
+                    Next →
+                  </button>
+                  <button
+                    id="toggle-meaning-btn"
+                    type="button"
+                    class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition"
+                  >
+                    💡 Meaning
+                  </button>
+                  <button
+                    id="toggle-all-ayats-btn"
+                    type="button"
+                    class="px-2.5 py-1 rounded-xl bg-white text-emerald-deep text-xs font-bold shadow-sm transition"
+                  >
+                    📖 Single
+                  </button>
+                </div>
+              </div>
+
+              <!-- Main Kid Buttons + Font Size (Top of Ayat Section, Single Line) -->
+              <div class="px-3 sm:px-4 py-2.5 bg-mintsoft/60 border-b border-emerald-deep/10 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <button
+                    id="listen-qari-btn"
+                    type="button"
+                    title="Listen to Qari"
+                    class="w-10 h-10 shrink-0 rounded-xl bg-white border-2 border-emerald-deep/20 text-emerald-deep text-lg font-bold shadow-sm hover:bg-emerald-soft active:scale-95 transition flex items-center justify-center"
+                  >
+                    🔊
+                  </button>
+                  <button
+                    id="record-btn"
+                    type="button"
+                    class="px-3.5 h-10 rounded-xl bg-emerald-deep text-white text-xs sm:text-sm font-bold shadow-sm hover:bg-emerald-light active:scale-95 transition whitespace-nowrap"
+                  >
+                    🎙 Record
+                  </button>
+                  <span id="single-mode-note" class="hidden text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl whitespace-nowrap">
+                    Switch to Batch to record
+                  </span>
+                </div>
+                <div class="flex items-center gap-0.5 bg-white border border-emerald-deep/20 rounded-xl px-1 py-0.5 shrink-0">
+                  <button
+                    id="font-dec-btn"
+                    type="button"
+                    title="Smaller Arabic text"
+                    class="px-2 py-1 rounded-lg hover:bg-emerald-soft text-emerald-deep text-xs font-extrabold disabled:opacity-40 transition"
+                  >
+                    A-
+                  </button>
+                  <span id="font-size-label" class="text-[10px] font-bold text-emerald-deep px-1">85%</span>
+                  <button
+                    id="font-inc-btn"
+                    type="button"
+                    title="Larger Arabic text"
+                    class="px-2 py-1 rounded-lg hover:bg-emerald-soft text-emerald-deep text-xs font-extrabold disabled:opacity-40 transition"
+                  >
+                    A+
+                  </button>
+                </div>
+              </div>
 
           <!-- Recording Indicator -->
           <div id="recording-panel" class="hidden px-4 pt-4">
@@ -409,16 +439,9 @@
             <p id="translit-display" class="hidden text-base sm:text-lg font-semibold text-emerald-deep/85 italic"></p>
             <p id="meaning-display" class="hidden text-sm sm:text-base text-slate-600 max-w-xl mx-auto"></p>
           </div>
-        </section>
-
-        <!-- Student History / Feedback (Scoped to Selected Assessment) -->
-        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border-2 border-emerald-deep/10 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="student-review-heading" class="text-sm sm:text-base font-extrabold text-emerald-deep">Ustad Review for Selected Assessment</h2>
-            <span id="student-review-badge" class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-soft text-emerald-deep"></span>
+            </section>
           </div>
-          <div id="student-responses-list" class="space-y-2.5"></div>
-        </section>
+        </div>
       </div>
 
       <!-- =============================================================== -->
@@ -763,6 +786,7 @@
     let adminPassword = '';
     let activeAyatIdx = 0;
     let activeBatchKey = null;
+    let studentScreen = 'dashboard'; // 'dashboard' | 'detail'
     let readAllMode = true;
     let showMeaning = false;
     let activeResId = null;
@@ -1260,29 +1284,90 @@
       const groupAyats = group ? group.ayats : [];
       if (activeAyatIdx >= groupAyats.length) activeAyatIdx = 0;
 
+      // Dashboard counts
+      const pendingCount = groups.filter((g) => !g.completed).length;
+      const completedCount = groups.filter((g) => g.completed).length;
+      if ($('stu-stat-pending')) $('stu-stat-pending').textContent = pendingCount;
+      if ($('stu-stat-completed')) $('stu-stat-completed').textContent = completedCount;
+
+      // Toggle Dashboard vs Detail Screen
+      const dashSec = $('student-dashboard-section');
+      const detailSec = $('student-detail-section');
+      if (dashSec && detailSec) {
+        if (studentScreen === 'dashboard' || !group) {
+          dashSec.classList.remove('hidden');
+          detailSec.classList.add('hidden');
+        } else {
+          dashSec.classList.add('hidden');
+          detailSec.classList.remove('hidden');
+        }
+      }
+
+      // Render Student Dashboard Assessment Cards
       const pills = $('student-ayat-pills');
       pills.innerHTML = '';
       groups.forEach((g) => {
-        const active = group && g.key === group.key;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold border-2 transition flex items-center gap-1.5 ${
-          active
-            ? 'bg-emerald-deep text-white border-emerald-deep shadow-sm'
-            : g.completed
-              ? 'bg-green-50 text-green-800 border-green-300 hover:border-green-500'
-              : 'bg-amber-50 text-amber-900 border-amber-300 hover:border-amber-500'
+        btn.className = `w-full text-left p-4 rounded-2xl border-2 shadow-sm transition flex items-center justify-between gap-3 ${
+          g.completed
+            ? 'bg-green-50/90 text-green-900 border-green-300 hover:border-green-500'
+            : 'bg-amber-50/90 text-amber-900 border-amber-300 hover:border-amber-500'
         }`;
-        btn.innerHTML = `<span>${g.completed ? '✅' : '⏳'}</span><span>${esc(g.batch_name)}</span><span class="opacity-75">(${g.ayats.length})</span>`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm truncate">${g.completed ? '✅' : '⏳'} ${esc(g.batch_name)}</p>
+            <p class="text-[11px] font-semibold opacity-75 mt-0.5">${g.ayats.length} Ayat(s) • ${g.completed ? 'Tap to view Ustad remarks & ayat' : 'Tap to read & record'}</p>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/80 border border-current/20">
+            ${g.completed ? 'Completed' : 'Pending'}
+          </span>
+        `;
         btn.onclick = () => {
           stopAudio();
           activeBatchKey = g.key;
           activeAyatIdx = 0;
+          readAllMode = true;
+          studentScreen = 'detail';
           $('confirm-upload-bar').classList.add('hidden');
           renderStudentView();
         };
         pills.appendChild(btn);
       });
+
+      if (!groups.length) {
+        pills.innerHTML = `<p class="col-span-full text-xs text-slate-500 text-center py-6 bg-white rounded-2xl border border-dashed border-slate-200">No assessments assigned yet. Tap <strong>↻ Sync</strong> above.</p>`;
+      }
+
+      // Reorder: If already attended (completed), show Ustad Remarks FIRST, then Ayat card
+      const reviewSec = $('student-review-section');
+      const ayatCard = $('student-ayat-card');
+      if (reviewSec && ayatCard && group) {
+        if (group.completed) {
+          reviewSec.classList.remove('order-2');
+          reviewSec.classList.add('order-1');
+          ayatCard.classList.remove('order-1');
+          ayatCard.classList.add('order-2');
+        } else {
+          reviewSec.classList.remove('order-1');
+          reviewSec.classList.add('order-2');
+          ayatCard.classList.remove('order-2');
+          ayatCard.classList.add('order-1');
+        }
+      }
+
+      // Batch-wise recording only: hide Record button in Single Ayat mode
+      const recBtn = $('record-btn');
+      const singleNote = $('single-mode-note');
+      if (recBtn) {
+        if (!readAllMode) {
+          recBtn.classList.add('hidden');
+          if (singleNote) singleNote.classList.remove('hidden');
+        } else {
+          recBtn.classList.remove('hidden');
+          if (singleNote) singleNote.classList.add('hidden');
+        }
+      }
 
       const toggleMeaningBtn = $('toggle-meaning-btn');
       if (toggleMeaningBtn) {
@@ -1321,7 +1406,106 @@
             playQariBatch(groupAyats.slice(startIdx), group.batch_name, startIdx);
           };
         });
+      } else if (groupAyats.length) {
+        const ayat = groupAyats[activeAyatIdx] || groupAyats[0];
+        $('verse-badge').textContent = `Surah ${ayat.surah_number}:${ayat.ayah} (${activeAyatIdx + 1}/${groupAyats.length})`;
+        $('verse-surah-name').textContent = group.batch_name || ayat.surah_name;
+        const recBtn = $('record-btn');
+        if (recBtn && !isRecording) {
+          recBtn.textContent = group.completed ? '🎙 Record Again' : '🎙 Record';
+        }
+        $('arabic-display').innerHTML = `<span data-ayah-idx="0" class="cursor-pointer">${esc(ayat.arabic)} <span class="text-gold-warm text-xl sm:text-2xl font-sans font-bold mx-1">﴿${esc(ayat.ayah)}﴾</span></span>`;
+        if (translitEl) {
+          translitEl.textContent = ayat.translit || '';
+          translitEl.classList.toggle('hidden', !showMeaning || !ayat.translit);
+        }
+        if (meaningEl) {
+          meaningEl.textContent = ayat.meaning || '';
+          meaningEl.classList.toggle('hidden', !showMeaning || !ayat.meaning);
+        }
       }
+
+      // Render Ustad Review scoped to the selected assessment
+      const reviewHeading = $('student-review-heading');
+      const reviewBadge = $('student-review-badge');
+      const list = $('student-responses-list');
+      if (reviewHeading) {
+        reviewHeading.textContent = group ? `Ustad Review: ${group.batch_name}` : 'Ustad Review for Selected Assessment';
+      }
+      if (!list) return;
+      list.innerHTML = '';
+
+      const stuNameNorm = stu ? String(stu.name || '').trim().toLowerCase() : '';
+      const stuIdNorm = String(stuId || '').trim().toLowerCase();
+      const batchNorm = group ? String(group.batch_name || '').trim().toLowerCase() : '';
+
+      const matchingSubs = db.responses.filter((r) => {
+        const rId = String(r.student_id || '').trim().toLowerCase();
+        const rName = String(r.student_name || '').trim().toLowerCase();
+        const isMe = (stuIdNorm && rId && rId === stuIdNorm) || (stuNameNorm && rName && rName === stuNameNorm);
+        if (!isMe) return false;
+        if (!group) return true;
+        return (
+          String(r.ayat_id || '').trim().toLowerCase() === `batch:${batchNorm}` ||
+          String(r.surah_name || '').trim().toLowerCase() === batchNorm ||
+          String(r.surah_name || '').trim().toLowerCase().includes(batchNorm) ||
+          groupAyats.some(
+            (a) =>
+              String(a.ayat_id || '').trim() === String(r.ayat_id || '').trim() ||
+              (String(a.surah_number) === String(r.surah_number) && String(r.ayat_id).endsWith(':ALL'))
+          )
+        );
+      });
+
+      if (reviewBadge) {
+        if (matchingSubs.length) {
+          const reviewedCount = matchingSubs.filter((r) => r.status === 'reviewed').length;
+          reviewBadge.textContent = reviewedCount ? `${reviewedCount} Reviewed` : 'Pending Review';
+          reviewBadge.className = reviewedCount
+            ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-green-100 text-green-800'
+            : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
+        } else {
+          reviewBadge.className = 'hidden';
+        }
+      }
+
+      if (!matchingSubs.length) {
+        list.innerHTML = `<p class="text-xs sm:text-sm text-slate-500 text-center py-4 bg-cream/60 rounded-2xl border border-dashed border-slate-200">No recording submitted for this assessment yet. Tap <strong>🎙 Record</strong> above to send your recitation!</p>`;
+        return;
+      }
+
+      matchingSubs.forEach((r) => {
+        const isRev = r.status === 'reviewed';
+        const words = (r.arabic || '').split(/\s+/).filter(Boolean);
+        const marks = parseMarks(r.word_marks_json, r.arabic);
+        const wordChips = words.map((w, idx) => {
+          const m = marks[idx] || 'good';
+          if (m === 'practice') {
+            return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-amber-50 border border-amber-400 text-amber-900"><span class="font-quran text-lg leading-tight">${esc(w)}</span><span class="font-sans text-[9px] font-bold">~ Practice</span></span>`;
+          }
+          if (m === 'missed') {
+            return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-red-50 border border-red-400 text-red-900"><span class="font-quran text-lg leading-tight">${esc(w)}</span><span class="font-sans text-[9px] font-bold">✕ Missed</span></span>`;
+          }
+          return `<span class="inline-flex flex-col items-center px-2 py-0.5 rounded-xl bg-green-50 border border-green-300 text-green-900"><span class="font-quran text-lg leading-tight">${esc(w)}</span><span class="font-sans text-[9px] font-bold">✓ Good</span></span>`;
+        }).join('');
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border-2 border-emerald-deep/10 bg-cream/60 p-3.5 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isRev ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
+                ${isRev ? '✓ Reviewed by Ustad' : '⏳ Waiting for Ustad Review'}
+              </span>
+              <span class="text-[11px] text-slate-500 font-semibold">🕒 ${esc(formatTimestamp(r.timestamp || r.created_at || r.submitted_at))}</span>
+            </div>
+            ${isRev ? `<span class="text-sm font-bold text-amber-800">${'⭐'.repeat(Number(r.stars) || 0)}</span>` : ''}
+          </div>
+          ${isRev && r.ustad_note ? `<p class="text-xs sm:text-sm font-semibold text-emerald-deep bg-emerald-soft/70 px-3 py-2 rounded-xl">Ustad Note: "${esc(r.ustad_note)}"</p>` : ''}
+          ${isRev ? `<div dir="rtl" class="flex flex-wrap items-center gap-1.5 pt-1">${wordChips}</div>` : `<p class="text-xs text-slate-500 italic">Your recording was sent! Once Ustad reviews it, your stars and notes will appear here.</p>`}
+        `;
+        list.appendChild(card);
+      });
     }
 
     function renderAll() {
@@ -1785,6 +1969,7 @@
       activeStudentId = selectedId;
       try { localStorage.setItem('little_qari_student_id', activeStudentId); } catch (e) {}
       const stu = db.students.find((s) => s.student_id === activeStudentId);
+      studentScreen = 'dashboard';
       sessionRole = 'student';
       $('login-screen').classList.add('hidden');
       $('app-shell').classList.remove('hidden');
@@ -1794,38 +1979,61 @@
       renderAll();
     };
 
+    $('student-back-dash-btn').onclick = () => {
+      stopAudio();
+      studentScreen = 'dashboard';
+      $('confirm-upload-bar').classList.add('hidden');
+      renderStudentView();
+    };
+
+    $('toggle-all-ayats-btn').onclick = () => {
+      stopAudio();
+      readAllMode = !readAllMode;
+      $('confirm-upload-bar').classList.add('hidden');
+      renderStudentView();
+    };
+
+    $('toggle-meaning-btn').onclick = () => {
+      showMeaning = !showMeaning;
+      renderStudentView();
+    };
+
     $('login-admin-btn').onclick = async () => {
-      const pw = $('login-admin-pass').value.trim();
-      if (!pw) {
+      const pass = $('login-admin-pass').value.trim();
+      if (!pass) {
         $('login-admin-error').textContent = 'Please enter the admin password.';
         $('login-admin-error').classList.remove('hidden');
         return;
       }
-      $('login-admin-btn').disabled = true;
       $('login-admin-error').classList.add('hidden');
+      $('login-admin-btn').disabled = true;
+      $('login-admin-btn').textContent = 'Checking...';
       try {
-        const res = await postToSheet({ action: 'verifyAdmin', password: pw });
-        if (res.ok) {
-          adminPassword = pw;
-          try { localStorage.setItem('little_qari_admin_pw', pw); } catch (e) {}
+        const res = await postToSheet({ action: 'verifyAdmin', adminPassword: pass });
+        if (res && res.ok) {
+          adminPassword = pass;
+          try { localStorage.setItem('little_qari_admin_pw', pass); } catch (e) {}
           sessionRole = 'admin';
           $('login-screen').classList.add('hidden');
           $('app-shell').classList.remove('hidden');
           $('student-view').classList.add('hidden');
           $('ustad-view').classList.remove('hidden');
           $('active-user-label').textContent = 'Admin (Ustad)';
-          if (!activeResId && db.responses.length) activeResId = db.responses[0].response_id;
           renderAll();
         } else {
-          $('login-admin-error').textContent = res.error || 'Incorrect password.';
+          $('login-admin-error').textContent = (res && res.error) || 'Wrong admin password.';
           $('login-admin-error').classList.remove('hidden');
         }
       } catch (e) {
-        $('login-admin-error').textContent = 'Could not verify password. Check internet connection.';
+        $('login-admin-error').textContent = 'Network error. Please try again.';
         $('login-admin-error').classList.remove('hidden');
+      } finally {
+        $('login-admin-btn').disabled = false;
+        $('login-admin-btn').textContent = 'Sign in as Admin →';
       }
-      $('login-admin-btn').disabled = false;
     };
+
+    $('sync-btn').onclick = () => syncFromSheet();
 
     $('logout-btn').onclick = () => {
       stopAudio();
@@ -1835,23 +2043,10 @@
         localStorage.removeItem('little_qari_student_id');
         localStorage.removeItem('little_qari_admin_pw');
       } catch (e) {}
-      $('login-admin-pass').value = '';
       $('app-shell').classList.add('hidden');
       $('login-screen').classList.remove('hidden');
-    };
-
-    $('sync-btn').onclick = syncFromSheet;
-
-    $('toggle-meaning-btn').onclick = () => {
-      showMeaning = !showMeaning;
-      renderStudentView();
-    };
-
-    $('toggle-all-ayats-btn').onclick = () => {
-      stopAudio();
-      readAllMode = !readAllMode;
-      $('confirm-upload-bar').classList.add('hidden');
-      renderStudentView();
+      $('login-admin-pass').value = '';
+      populateStudentLogin();
     };
 
     $('prev-verse-btn').onclick = () => {
@@ -2277,6 +2472,7 @@
       if (savedStuId) {
         activeStudentId = savedStuId;
         const stu = db.students.find((s) => s.student_id === savedStuId);
+        studentScreen = 'dashboard';
         sessionRole = 'student';
         $('login-screen').classList.add('hidden');
         $('app-shell').classList.remove('hidden');
