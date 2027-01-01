@@ -255,7 +255,7 @@
         <!-- Friendly Student Welcome & Stars (Overflow-safe) -->
         <section class="bg-white rounded-3xl px-3 sm:px-4 py-3 shadow-sm border-2 border-emerald-deep/10 flex items-center justify-between gap-2 overflow-hidden">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <div class="w-9 h-9 shrink-0 rounded-xl bg-sunsoft border border-gold-warm/40 flex items-center justify-center text-lg sm:text-xl">
+            <```htmlss="w-9 h-9 shrink-0 rounded-xl bg-sunsoft border border-gold-warm/40 flex items-center justify-center text-lg sm:text-xl">
               🎒
             </div>
             <div class="flex flex-col min-w-0 flex-1 leading-tight">
@@ -807,11 +807,22 @@
     let recChunks = [];
     let recMimeType = 'audio/webm';
     let currentDuration = 0;
+    let maxRecDuration = 90;
     let currentAudioUrl = null;
     let currentAudioBase64 = null;
     let activeAudio = null;
     let qariQueueActive = false;
     let toastTimer = null;
+
+    function toast(msg) {
+      const el = $('toast');
+      const msgEl = $('toast-msg');
+      if (!el || !msgEl) return;
+      msgEl.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
 
     // Quran Font Size A- / A+ (85% default)
     const QURAN_FONT_MIN = 1.4;
@@ -844,45 +855,48 @@
       applyQuranFontSize();
     };
 
-    $('font-inc-btn').onclick = () => {
-      quranFontRem = Math.min(QURAN_FONT_MAX, +(quranFontRem + QURAN_FONT_STEP).toFixed(1));
-      try { localStorage.setItem(QURAN_FONT_KEY, String(quranFontRem)); } catch (e) {}
-      applyQuranFontSize();
-    };
+    function clearAyahHighlight() {
+      document.querySelectorAll('#arabic-display [data-ayah-idx]').forEach((el) => {
+        el.classList.remove('ayah-active');
+      });
+    }
 
-    function toast(msg) {
-      $('toast-msg').textContent = msg;
-      $('toast').classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3200);
+    function highlightAyahByIndex(displayIdx, isBismi) {
+      clearAyahHighlight();
+      if (isBismi) return;
+      const el = document.querySelector(`#arabic-display [data-ayah-idx="${displayIdx}"]`);
+      if (el) el.classList.add('ayah-active');
     }
 
     function stopAudio() {
       qariQueueActive = false;
       clearAyahHighlight();
+      const qBtn = $('listen-qari-btn');
+      if (qBtn) qBtn.textContent = '🔊';
       if (activeAudio) {
         activeAudio.pause();
         activeAudio.currentTime = 0;
         activeAudio = null;
       }
-      const prev = $('student-preview-audio');
-      if (prev && !prev.paused) prev.pause();
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      const qBtn = $('listen-qari-btn');
-      if (qBtn) qBtn.textContent = '🔊';
     }
 
-    function clearAyahHighlight() {
-      document.querySelectorAll('.ayah-active').forEach((el) => el.classList.remove('ayah-active'));
-    }
+    // Exact cumulative ayah offsets for Surahs 1..114 so audio never mismatches text
+    const SURAH_AYAH_OFFSETS = [
+      0, 7, 293, 493, 669, 789, 954, 1160, 1235, 1364, 1473, 1596, 1707, 1750, 1802, 1901, 2029, 2140, 2250, 2348,
+      2483, 2595, 2673, 2791, 2855, 2932, 3159, 3252, 3340, 3409, 3469, 3503, 3533, 3606, 3660, 3705, 3788, 3970, 4058, 4133,
+      4218, 4272, 4325, 4414, 4473, 4510, 4545, 4583, 4612, 4630, 4675, 4735, 4784, 4846, 4901, 4979, 5075, 5104, 5126, 5150,
+      5163, 5177, 5188, 5199, 5217, 5229, 5241, 5271, 5323, 5375, 5419, 5447, 5475, 5495, 5551, 5591, 5622, 5672, 5712, 5758,
+      5800, 5829, 5848, 5884, 5909, 5931, 5948, 5967, 5993, 6023, 6043, 6058, 6079, 6090, 6098, 6106, 6125, 6130, 6138, 6146,
+      6157, 6168, 6176, 6179, 6188, 6193, 6197, 6204, 6207, 6213, 6216, 6221, 6225, 6230
+    ];
 
-    function highlightAyahByIndex(ayahIdx, isBismi) {
-      clearAyahHighlight();
-      if (isBismi) return;
-      const el = document.querySelector(`[data-ayah-idx="${ayahIdx}"]`);
-      if (el) {
-        el.classList.add('ayah-active');
+    function getExactGlobalAyah(surahNum, ayahNum, fallbackGlobal) {
+      const s = Number(surahNum);
+      const a = Number(ayahNum);
+      if (s >= 1 && s <= 114 && a >= 1) {
+        return SURAH_AYAH_OFFSETS[s - 1] + a;
       }
+      return Number(fallbackGlobal) || 0;
     }
 
     function playQariBatch(ayats, batchName, startOffset = 0) {
@@ -891,8 +905,9 @@
       qariQueueActive = true;
       const qBtn = $('listen-qari-btn');
       const firstAyah = ayats[0];
-      const isDua = !Number(firstAyah.global_ayah) || Number(firstAyah.global_ayah) < 1;
-      const firstIsBismi = Number(firstAyah.global_ayah) === 1 || (Number(firstAyah.surah_number) === 1 && Number(firstAyah.ayah) === 1);
+      const firstGlobal = getExactGlobalAyah(firstAyah.surah_number, firstAyah.ayah, firstAyah.global_ayah);
+      const isDua = !firstGlobal || firstGlobal < 1;
+      const firstIsBismi = firstGlobal === 1 || (Number(firstAyah.surah_number) === 1 && Number(firstAyah.ayah) === 1);
       const prependBismi = startOffset === 0 && !firstIsBismi && !isDua;
       const mappedAyats = ayats.map((a, i) => ({ ...a, _displayIdx: startOffset + i }));
       const queue = prependBismi
@@ -949,7 +964,7 @@
         const a = queue[idx];
         if (qBtn) qBtn.textContent = `■`;
         highlightAyahByIndex(a._displayIdx, a.isBismi);
-        const gNum = Number(a.global_ayah);
+        const gNum = a.isBismi ? 1 : getExactGlobalAyah(a.surah_number, a.ayah, a.global_ayah);
         if (!gNum || gNum < 1) {
           playFallbackSpeech(a);
           return;
@@ -962,19 +977,23 @@
         });
         // Preload the next ayah for smoother transitions
         const nextItem = queue[idx + 1];
-        if (nextItem && Number(nextItem.global_ayah) >= 1) {
-          const pre = new Audio();
-          pre.preload = 'auto';
-          pre.src = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${Number(nextItem.global_ayah)}.mp3`;
+        if (nextItem) {
+          const nextGlobal = nextItem.isBismi ? 1 : getExactGlobalAyah(nextItem.surah_number, nextItem.ayah, nextItem.global_ayah);
+          if (nextGlobal >= 1) {
+            const pre = new Audio();
+            pre.preload = 'auto';
+            pre.src = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${nextGlobal}.mp3`;
+          }
         }
       }
       playNext();
     }
 
-    function playQari(globalAyah, fallbackArabic) {
+    function playQari(globalAyah, fallbackArabic, surahNum, ayahNum) {
       stopAudio();
       highlightAyahByIndex(0, false);
-      const url = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalAyah || 1}.mp3`;
+      const exactG = getExactGlobalAyah(surahNum, ayahNum, globalAyah) || 1;
+      const url = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${exactG}.mp3`;
       activeAudio = new Audio(url);
       activeAudio.onended = stopAudio;
       activeAudio.onerror = () => {
@@ -2097,7 +2116,7 @@
         const ayat = groupAyats[activeAyatIdx] || groupAyats[0];
         if (ayat) {
           if (activeAyatIdx === 0) playQariBatch([ayat], group ? group.batch_name : ayat.surah_name);
-          else playQari(ayat.global_ayah, ayat.arabic);
+          else playQari(ayat.global_ayah, ayat.arabic, ayat.surah_number, ayat.ayah);
         }
       }
     };
@@ -2182,68 +2201,41 @@
       const group = getActiveGroup();
       const groupAyats = group ? group.ayats : [];
       if (!groupAyats.length) return;
-      const firstAyat = groupAyats[0];
-      const lastAyat = groupAyats[groupAyats.length - 1];
-      const ayat = readAllMode
-        ? {
-            ayat_id: `BATCH:${group.batch_name}`,
-            surah_number: group.surah_number,
-            surah_name: group.batch_name,
-            ayah: `${firstAyat.ayah}-${lastAyat.ayah}`,
-            global_ayah: firstAyat.global_ayah,
-            arabic: groupAyats.map((a) => a.arabic).join(' '),
-          }
-        : groupAyats[activeAyatIdx];
-      if (!ayat) return;
-      $('submit-btn').disabled = true;
-      stopAudio();
-      toast('Sending your voice to Ustad...');
-
-      const payload = {
-        action: 'submitResponse',
-        studentId: stu.student_id,
-        studentName: stu.name,
-        ayatId: ayat.ayat_id,
-        surahNumber: ayat.surah_number,
-        surahName: ayat.surah_name,
-        ayah: ayat.ayah,
-        globalAyah: ayat.global_ayah,
-        arabic: ayat.arabic,
-        durationSec: currentDuration,
-        audioBase64: currentAudioBase64,
-        mimeType: recMimeType,
-        wordMarks: (ayat.arabic || '').split(/\s+/).filter(Boolean).map(() => 'good'),
-      };
-
+      const totalWords = (readAllMode ? groupAyats : [groupAyats[activeAyatIdx] || groupAyats[0]])
+        .reduce((sum, a) => sum + String((a && a.arabic) || '').trim().split(/\s+/).filter(Boolean).length, 0);
+      // ~3 seconds per Arabic word + 15s buffer, clamped between 30s and 300s (5 mins)
+      maxRecDuration = Math.min(300, Math.max(30, totalWords * 3 + 15));
+      const maxMm = String(Math.floor(maxRecDuration / 60)).padStart(2, '0');
+      const maxSs = String(maxRecDuration % 60).padStart(2, '0');
       try {
-        const res = await postToSheet(payload);
-        if (res.ok) {
-          db.responses.unshift({
-            response_id: res.responseId || `RES-${Date.now()}`,
-            student_id: stu.student_id,
-            student_name: stu.name,
-            ayat_id: ayat.ayat_id,
-            surah_number: ayat.surah_number,
-            surah_name: ayat.surah_name,
-            ayah: ayat.ayah,
-            global_ayah: ayat.global_ayah,
-            arabic: ayat.arabic,
-            audio_file_id: res.audioFileId || '',
-            audio_file_link: res.audioFileLink || '',
-            duration_sec: currentDuration,
-            status: 'pending',
-            stars: 0,
-            word_marks_json: JSON.stringify(payload.wordMarks),
-            ustad_note: '',
-          });
-          currentAudioBase64 = null;
-          $('confirm-upload-bar').classList.add('hidden');
-          renderStudentView();
-          toast('Sent to Ustad! MashaAllah.');
-        } else {
-          $('submit-btn').disabled = false;
-          toast(res.error || 'Could not send to Ustad.');
-        }
+        stopAudio();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recMimeType = (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm'))
+          ? 'audio/webm'
+          : 'audio/mp4';
+        isRecording = true;
+        recChunks = [];
+        currentDuration = 0;
+        $('rec-timer').textContent = `00:00 / ${maxMm}:${maxSs}`;
+        $('confirm-upload-bar').classList.add('hidden');
+        recTimer = setInterval(() => {
+          currentDuration++;
+          const mm = String(Math.floor(currentDuration / 60)).padStart(2, '0');
+          const ss = String(currentDuration % 60).padStart(2, '0');
+          const timerEl = $('rec-timer');
+          timerEl.textContent = `${mm}:${ss} / ${maxMm}:${maxSs}`;
+          if (currentDuration >= maxRecDuration - 10) {
+            timerEl.classList.remove('text-gold-warm');
+            timerEl.classList.add('text-red-400');
+          } else {
+            timerEl.classList.remove('text-red-400');
+            timerEl.classList.add('text-gold-warm');
+          }
+          if (currentDuration >= maxRecDuration) {
+            stopRecordingNow();
+            toast(`Recording stopped at ${maxMm}:${maxSs} limit.`);
+          }
+        }, 1000);
       } catch (e) {
         $('submit-btn').disabled = false;
         toast('Could not reach Google Sheet. Try again.');
@@ -2269,7 +2261,7 @@
 
     $('desk-play-qari-btn').onclick = () => {
       const sub = db.responses.find((r) => r.response_id === activeResId);
-      if (sub) playQari(sub.global_ayah, sub.arabic);
+      if (sub) playQari(sub.global_ayah, sub.arabic, sub.surah_number, sub.ayah);
     };
 
     $('ustad-search-input').oninput = (e) => { ustadSearchQuery = e.target.value || ''; renderUstadView(); };
