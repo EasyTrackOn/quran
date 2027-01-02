@@ -2133,6 +2133,15 @@
 
     $('record-btn').onclick = async () => {
       if (isRecording) { stopRecordingNow(); return; }
+      const group = getActiveGroup();
+      const groupAyats = group ? group.ayats : [];
+      const totalWords = (readAllMode ? groupAyats : [groupAyats[activeAyatIdx] || groupAyats[0]])
+        .reduce((sum, a) => sum + String((a && a.arabic) || '').trim().split(/\s+/).filter(Boolean).length, 0);
+      // ~3 seconds per Arabic word + 15s buffer, clamped between 30s and 300s (5 mins)
+      maxRecDuration = Math.min(300, Math.max(30, totalWords * 3 + 15));
+      const maxMm = String(Math.floor(maxRecDuration / 60)).padStart(2, '0');
+      const maxSs = String(maxRecDuration % 60).padStart(2, '0');
+
       try {
         stopAudio();
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2142,7 +2151,7 @@
         isRecording = true;
         recChunks = [];
         currentDuration = 0;
-        $('rec-timer').textContent = '00:00';
+        $('rec-timer').textContent = `00:00 / ${maxMm}:${maxSs}`;
         $('confirm-upload-bar').classList.add('hidden');
         $('recording-panel').classList.remove('hidden');
         $('record-btn').textContent = '■ Stop';
@@ -2171,21 +2180,82 @@
           const mm = String(Math.floor(currentDuration / 60)).padStart(2, '0');
           const ss = String(currentDuration % 60).padStart(2, '0');
           const timerEl = $('rec-timer');
-          timerEl.textContent = `${mm}:${ss}`;
-          if (currentDuration >= 80) {
+          timerEl.textContent = `${mm}:${ss} / ${maxMm}:${maxSs}`;
+          if (currentDuration >= maxRecDuration - 10) {
             timerEl.classList.remove('text-gold-warm');
             timerEl.classList.add('text-red-400');
           } else {
             timerEl.classList.remove('text-red-400');
             timerEl.classList.add('text-gold-warm');
           }
-          if (currentDuration >= 90) {
+          if (currentDuration >= maxRecDuration) {
             stopRecordingNow();
-            toast('Recording stopped at 90 seconds limit.');
+            toast(`Recording stopped at ${maxMm}:${maxSs} limit.`);
           }
         }, 1000);
       } catch (e) {
         toast('Microphone access denied. Please allow mic permission.');
+      }
+    };
+
+    $('rerecord-btn').onclick = () => {
+      stopAudio();
+      $('confirm-upload-bar').classList.add('hidden');
+      currentAudioBase64 = null;
+      $('record-btn').click();
+    };
+
+    $('submit-btn').onclick = async () => {
+      const stu = db.students.find((s) => s.student_id === activeStudentId) || { student_id: 'STU-000', name: 'Student' };
+      const group = getActiveGroup();
+      const groupAyats = group ? group.ayats : [];
+      if (!groupAyats.length) return;
+      if (!currentAudioBase64) {
+        toast('Please record your voice first.');
+        return;
+      }
+
+      const btn = $('submit-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Uploading...';
+
+      const targetAyats = readAllMode ? groupAyats : [groupAyats[activeAyatIdx] || groupAyats[0]];
+      const combinedArabic = targetAyats.map((a) => a.arabic).join(' ');
+      const ayatRef = readAllMode
+        ? `${groupAyats[0].ayah}-${groupAyats[groupAyats.length - 1].ayah}`
+        : String(targetAyats[0].ayah);
+      const ayatId = readAllMode
+        ? `BATCH:${group.batch_name}`
+        : String(targetAyats[0].ayat_id || `${targetAyats[0].surah_number}:${targetAyats[0].ayah}`);
+
+      try {
+        const res = await postToSheet({
+          action: 'submitResponse',
+          studentId: stu.student_id,
+          studentName: stu.name,
+          ayatId,
+          surahNumber: groupAyats[0].surah_number,
+          surahName: group.batch_name || groupAyats[0].surah_name,
+          ayah: ayatRef,
+          globalAyah: targetAyats[0].global_ayah || 1,
+          arabic: combinedArabic,
+          audioBase64: currentAudioBase64,
+          mimeType: recMimeType,
+          duration: currentDuration,
+        });
+        if (res && res.ok) {
+          $('confirm-upload-bar').classList.add('hidden');
+          currentAudioBase64 = null;
+          toast('Sent to Ustad! Great job! 🌟');
+          await syncFromSheet();
+        } else {
+          toast((res && res.error) || 'Could not save to Google Sheet.');
+        }
+      } catch (e) {
+        toast('Could not reach Google Sheet. Try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Send to Ustad';
       }
     };
 
