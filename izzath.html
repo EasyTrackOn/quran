@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -854,6 +855,12 @@
       applyQuranFontSize();
     };
 
+    $('font-inc-btn').onclick = () => {
+      quranFontRem = Math.min(QURAN_FONT_MAX, +(quranFontRem + QURAN_FONT_STEP).toFixed(1));
+      try { localStorage.setItem(QURAN_FONT_KEY, String(quranFontRem)); } catch (e) {}
+      applyQuranFontSize();
+    };
+
     function clearAyahHighlight() {
       document.querySelectorAll('#arabic-display [data-ayah-idx]').forEach((el) => {
         el.classList.remove('ayah-active');
@@ -1292,6 +1299,7 @@
       const stu = db.students.find((s) => s.student_id === activeStudentId) || db.students[0];
       const stuId = stu ? stu.student_id : '';
       $('student-name-display').textContent = stu ? `${stu.name} (${stu.grade || 'Grade 2'})` : 'Student';
+      $('active-user-label').textContent = `Student: ${stu ? stu.name : 'Student'}`;
       $('student-class-hint').textContent = `Showing assignments for ${stu ? (stu.grade || 'Grade 2') : 'Grade 2'}`;
 
       const myStars = db.responses
@@ -1649,7 +1657,7 @@
           if (stuClass !== ustadClassFilter.toLowerCase()) return false;
         }
         if (!q) return true;
-        const hay = `${sub.student_name || ''} ${sub.surah_name || ''} ${sub.surah_number || ''} ${sub.ayah || ''} ${sub.ayat_id || ''}`.toLowerCase();
+        const hay = `${getStudentName(sub)} ${sub.student_name || ''} ${sub.surah_name || ''} ${sub.surah_number || ''} ${sub.ayah || ''} ${sub.ayat_id || ''}`.toLowerCase();
         return hay.includes(q);
       });
 
