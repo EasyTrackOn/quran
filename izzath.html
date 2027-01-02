@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
@@ -2256,59 +2255,6 @@
       } finally {
         btn.disabled = false;
         btn.textContent = '✅ Send to Ustad';
-      }
-    };
-
-    $('rerecord-btn').onclick = () => {
-      stopAudio();
-      $('confirm-upload-bar').classList.add('hidden');
-      currentAudioBase64 = null;
-      $('record-btn').click();
-    };
-
-    $('submit-btn').onclick = async () => {
-      const stu = db.students.find((s) => s.student_id === activeStudentId) || { student_id: 'STU-000', name: 'Student' };
-      const group = getActiveGroup();
-      const groupAyats = group ? group.ayats : [];
-      if (!groupAyats.length) return;
-      const totalWords = (readAllMode ? groupAyats : [groupAyats[activeAyatIdx] || groupAyats[0]])
-        .reduce((sum, a) => sum + String((a && a.arabic) || '').trim().split(/\s+/).filter(Boolean).length, 0);
-      // ~3 seconds per Arabic word + 15s buffer, clamped between 30s and 300s (5 mins)
-      maxRecDuration = Math.min(300, Math.max(30, totalWords * 3 + 15));
-      const maxMm = String(Math.floor(maxRecDuration / 60)).padStart(2, '0');
-      const maxSs = String(maxRecDuration % 60).padStart(2, '0');
-      try {
-        stopAudio();
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recMimeType = (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm'))
-          ? 'audio/webm'
-          : 'audio/mp4';
-        isRecording = true;
-        recChunks = [];
-        currentDuration = 0;
-        $('rec-timer').textContent = `00:00 / ${maxMm}:${maxSs}`;
-        $('confirm-upload-bar').classList.add('hidden');
-        recTimer = setInterval(() => {
-          currentDuration++;
-          const mm = String(Math.floor(currentDuration / 60)).padStart(2, '0');
-          const ss = String(currentDuration % 60).padStart(2, '0');
-          const timerEl = $('rec-timer');
-          timerEl.textContent = `${mm}:${ss} / ${maxMm}:${maxSs}`;
-          if (currentDuration >= maxRecDuration - 10) {
-            timerEl.classList.remove('text-gold-warm');
-            timerEl.classList.add('text-red-400');
-          } else {
-            timerEl.classList.remove('text-red-400');
-            timerEl.classList.add('text-gold-warm');
-          }
-          if (currentDuration >= maxRecDuration) {
-            stopRecordingNow();
-            toast(`Recording stopped at ${maxMm}:${maxSs} limit.`);
-          }
-        }, 1000);
-      } catch (e) {
-        $('submit-btn').disabled = false;
-        toast('Could not reach Google Sheet. Try again.');
       }
     };
 
